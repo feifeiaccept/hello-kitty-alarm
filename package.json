@@ -1,0 +1,12 @@
+{
+  "name": "hello-kitty-alarm",
+  "version": "1.0.0",
+  "description": "Hello Kitty Alarm Clock with games, BMI calculator, English learning, and leaderboards",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

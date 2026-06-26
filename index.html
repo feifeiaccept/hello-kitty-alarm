@@ -1,0 +1,4345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎀 Hello Kitty 闹钟</title>
+<style>
+/* ========== 主题变量 ========== */
+:root {
+  --bg-start: #FFE4E1;
+  --bg-mid: #FFC0CB;
+  --bg-end: #FFB6C1;
+  --card-bg: rgba(255,255,255,0.75);
+  --accent: #E75480;
+  --accent2: #FF69B4;
+  --accent-light: #FFB6C1;
+  --text-primary: #5C3D4A;
+  --text-secondary: #C08090;
+  --btn-gradient-1: #FF69B4;
+  --btn-gradient-2: #E75480;
+  --time-bg-start: #FFF0F5;
+  --time-bg-end: #FFE4E1;
+  --shadow-color: rgba(255,105,180,0.25);
+  --border-glow: rgba(255,105,180,0.15);
+  --bow-color: #E75480;
+  --ear-inner: #FF69B4;
+}
+
+[data-theme="sakura"] {
+  --bg-start: #FFF0F5;
+  --bg-mid: #FFD6E0;
+  --bg-end: #FFD0DA;
+  --accent: #F599B0;
+  --accent2: #F8A5B8;
+  --accent-light: #FFD6E0;
+  --text-primary: #6B4A5A;
+  --text-secondary: #B8909A;
+  --btn-gradient-1: #F8A5B8;
+  --btn-gradient-2: #F599B0;
+  --shadow-color: rgba(245,153,176,0.3);
+  --border-glow: rgba(245,153,176,0.2);
+  --bow-color: #F599B0;
+  --ear-inner: #F8A5B8;
+}
+
+[data-theme="lavender"] {
+  --bg-start: #F0E6FF;
+  --bg-mid: #E0D0F8;
+  --bg-end: #D5C8F0;
+  --accent: #9B7EC4;
+  --accent2: #B095D8;
+  --accent-light: #D5C8F0;
+  --text-primary: #4A3D5C;
+  --text-secondary: #8A7A98;
+  --btn-gradient-1: #B095D8;
+  --btn-gradient-2: #9B7EC4;
+  --time-bg-start: #F5F0FF;
+  --time-bg-end: #EDE0F8;
+  --shadow-color: rgba(155,126,196,0.25);
+  --border-glow: rgba(155,126,196,0.15);
+  --bow-color: #9B7EC4;
+  --ear-inner: #B095D8;
+}
+
+/* 夜间模式 */
+[data-theme="night"] {
+  --bg-start: #1E1A2E;
+  --bg-mid: #251F35;
+  --bg-end: #1C1830;
+  --card-bg: rgba(30,25,45,0.85);
+  --accent: #C084D0;
+  --accent2: #D4A0E0;
+  --accent-light: #4A3D6A;
+  --text-primary: #E8DCF0;
+  --text-secondary: #B0A0C0;
+  --btn-gradient-1: #9B6EC4;
+  --btn-gradient-2: #C084D0;
+  --time-bg-start: #2A2240;
+  --time-bg-end: #221D38;
+  --shadow-color: rgba(160,100,200,0.2);
+  --border-glow: rgba(160,100,200,0.12);
+  --bow-color: #C084D0;
+  --ear-inner: #D4A0E0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-mid) 35%, var(--bg-end) 70%, var(--bg-mid) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Segoe UI', 'Hiragino Sans', 'PingFang SC', 'Microsoft YaHei', 'KaiTi', sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: background 0.6s ease;
+}
+
+/* ========== 背景装饰 ========== */
+.bg-pattern {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.06;
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--accent2) 1px, transparent 1px),
+    radial-gradient(circle at 80% 70%, var(--accent2) 1px, transparent 1px),
+    radial-gradient(circle at 40% 80%, var(--accent2) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 70% 20%, var(--accent2) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 10% 60%, var(--accent) 1px, transparent 1px),
+    radial-gradient(circle at 90% 40%, var(--accent) 1px, transparent 1px);
+  background-size: 120px 120px, 150px 150px, 100px 100px, 130px 130px, 110px 110px, 140px 140px;
+}
+
+.floating-heart {
+  position: fixed; pointer-events: none; z-index: 0;
+  animation: floatUp 7s ease-in infinite;
+  opacity: 0.35; font-size: 26px;
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(105vh) rotate(0deg) scale(0); opacity: 0; }
+  15%  { opacity: 0.45; }
+  75%  { opacity: 0.2; }
+  100% { transform: translateY(-15vh) rotate(360deg) scale(1.3); opacity: 0; }
+}
+
+/* ========== 主容器 ========== */
+.main-container {
+  position: relative; z-index: 1;
+  width: 440px; max-width: 96vw;
+  background: var(--card-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 44px;
+  padding: 24px 26px 20px;
+  box-shadow:
+    0 24px 64px var(--shadow-color),
+    0 0 0 3px var(--border-glow),
+    0 0 0 6px rgba(255,255,255,0.3),
+    inset 0 2px 0 rgba(255,255,255,0.7);
+  text-align: center;
+  animation: popIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background 0.5s, box-shadow 0.5s;
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ========== 顶栏：设置按钮 + 语言切换 ========== */
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 2px;
+}
+
+.lang-switch {
+  display: flex; gap: 4px;
+}
+
+.lang-btn {
+  border: 2px solid transparent;
+  background: rgba(255,255,255,0.5);
+  border-radius: 12px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+  opacity: 0.6;
+}
+.lang-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.lang-btn.active {
+  opacity: 1;
+  border-color: var(--accent2);
+  background: white;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  font-weight: bold;
+}
+
+.settings-btn {
+  background: rgba(255,255,255,0.5);
+  border: none;
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  font-size: 17px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary);
+}
+.settings-btn:hover { background: white; transform: rotate(60deg); color: var(--accent); }
+
+/* ========== 设置面板 ========== */
+.settings-panel {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease, margin 0.3s, padding 0.3s;
+  background: rgba(255,255,255,0.6);
+  border-radius: 20px;
+  margin: 0;
+  padding: 0 16px;
+}
+.settings-panel.open {
+  max-height: 280px;
+  margin: 10px 0 6px;
+  padding: 14px 16px;
+}
+
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0;
+}
+.settings-row + .settings-row { border-top: 1px solid rgba(0,0,0,0.05); }
+
+.settings-label {
+  font-size: 13px; color: var(--text-primary); font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* 主题色选择 */
+.theme-options { display: flex; gap: 6px; }
+.theme-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.theme-dot:hover { transform: scale(1.15); }
+.theme-dot.active {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--border-glow);
+}
+.theme-dot.pink { background: linear-gradient(135deg, #FF69B4, #E75480); }
+.theme-dot.sakura { background: linear-gradient(135deg, #F8A5B8, #F0C0C8); }
+.theme-dot.lavender { background: linear-gradient(135deg, #B095D8, #9B7EC4); }
+
+/* 默认铃声选择 */
+.sound-select-sm {
+  border: 2px solid var(--accent-light);
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  background: white;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  max-width: 110px;
+}
+
+/* ========== Hello Kitty SVG ========== */
+.kitty-wrapper {
+  display: flex; justify-content: center; align-items: flex-end; margin-bottom: 6px;
+  position: relative; gap: 8px;
+}
+.kitty-wrapper svg {
+  width: 160px; height: auto;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+}
+
+/* Kitty 舞蹈动画 */
+.kitty-dance {
+  animation: kittyDance 1.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+@keyframes kittyDance {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  15% { transform: translateY(-10px) rotate(-5deg); }
+  30% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-10px) rotate(5deg); }
+  60% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-6px) rotate(-3deg); }
+  90% { transform: translateY(0) rotate(0deg); }
+}
+
+/* 跳舞时手臂摆动 */
+.kitty-dance .arm-left {
+  animation: armSwingLeft 0.6s ease-in-out infinite;
+  transform-origin: top right;
+}
+.kitty-dance .arm-right {
+  animation: armSwingRight 0.6s ease-in-out infinite 0.3s;
+  transform-origin: top left;
+}
+@keyframes armSwingLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(20deg); }
+}
+@keyframes armSwingRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+/* Kitty 旁边的小气泡文字 */
+.kitty-speech {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--accent);
+  background: white;
+  border: 2px solid var(--accent-light);
+  border-radius: 16px 16px 16px 4px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  animation: speechFloat 2s ease-in-out infinite;
+  box-shadow: 0 3px 10px var(--shadow-color);
+  position: relative;
+  margin-bottom: 30px;
+}
+.kitty-speech::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 10px;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-right: 2px solid var(--accent-light);
+  border-bottom: 2px solid var(--accent-light);
+  transform: rotate(45deg);
+  border-radius: 0 0 4px 0;
+}
+@keyframes speechFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+@media (max-width: 460px) {
+  .kitty-speech { font-size: 11px; padding: 4px 10px; margin-bottom: 20px; }
+}
+
+/* 夜间模式专属微调 */
+[data-theme="night"] .main-container {
+  box-shadow:
+    0 24px 64px rgba(20,10,40,0.5),
+    0 0 0 3px rgba(160,100,200,0.2),
+    0 0 0 6px rgba(255,255,255,0.05),
+    inset 0 2px 0 rgba(255,255,255,0.04);
+}
+[data-theme="night"] .time-display { border-color: #4A3D6A; }
+[data-theme="night"] .alarm-item { background: rgba(40,30,60,0.7); }
+[data-theme="night"] .alarm-item.ringing { background: #3A2A4A; }
+[data-theme="night"] .time-input-group,
+[data-theme="night"] .bmi-input-group { background: rgba(40,30,60,0.7); border-color: #4A3D6A; }
+[data-theme="night"] .time-input-group input,
+[data-theme="night"] .bmi-input-group input { color: #E8DCF0; }
+[data-theme="night"] .bmi-rec-card { background: rgba(40,30,60,0.7); }
+[data-theme="night"] .ring-dialog { background: #2A2240; }
+[data-theme="night"] .kitty-speech { background: rgba(40,30,60,0.9); border-color: #6A4D8A; color: #E0C8F0; }
+[data-theme="night"] .kitty-speech::after { background: rgba(40,30,60,0.9); border-color: #6A4D8A; }
+[data-theme="night"] .toggle-slider { background: #3A3060; }
+[data-theme="night"] .bg-pattern { opacity: 0.12; }
+[data-theme="night"] .floating-heart { opacity: 0.25; }
+
+/* 日/夜切换按钮 */
+.mode-toggle-btn {
+  background: rgba(255,255,255,0.5);
+  border: none; border-radius: 50%;
+  width: 32px; height: 32px;
+  font-size: 16px; cursor: pointer;
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary);
+}
+.mode-toggle-btn:hover { background: white; transform: scale(1.1); }
+[data-theme="night"] .mode-toggle-btn { background: rgba(255,255,255,0.1); color: #FFD700; }
+[data-theme="night"] .mode-toggle-btn:hover { background: rgba(255,255,255,0.18); }
+
+/* ========== 聊天对话框 ========== */
+.chat-fab {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  border: none; cursor: pointer;
+  font-size: 22px; color: white;
+  box-shadow: 0 6px 20px var(--shadow-color);
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+  animation: fabBounce 2s ease-in-out infinite;
+}
+.chat-fab:hover { transform: scale(1.12); box-shadow: 0 8px 28px var(--shadow-color); }
+.chat-fab:active { transform: scale(0.9); }
+@keyframes fabBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.chat-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4); z-index: 300;
+  align-items: flex-end; justify-content: flex-end;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  padding: 20px;
+}
+.chat-overlay.active { display: flex; }
+
+.chat-panel {
+  width: 340px; max-width: 90vw; max-height: 70vh;
+  background: white; border-radius: 24px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  border: 3px solid var(--accent-light);
+}
+[data-theme="night"] .chat-panel { background: #2A2240; border-color: #4A3D6A; }
+
+.chat-header {
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  color: white; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.chat-header .chat-kitty-icon { font-size: 24px; }
+.chat-header .chat-name {
+  flex: 1; font-weight: bold; font-size: 15px; letter-spacing: 1px;
+}
+.chat-close-btn {
+  background: rgba(255,255,255,0.2); border: none; border-radius: 50%;
+  width: 28px; height: 28px;
+  font-size: 16px; color: white; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.chat-close-btn:hover { background: rgba(255,255,255,0.35); }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 12px;
+  min-height: 120px; max-height: 300px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(180deg, var(--time-bg-start), var(--time-bg-end));
+}
+[data-theme="night"] .chat-messages { background: linear-gradient(180deg, #1E1A2E, #251F35); }
+
+.chat-msg {
+  max-width: 80%; padding: 8px 14px; border-radius: 16px;
+  font-size: 13px; line-height: 1.5; word-break: break-word;
+  animation: msgSlide 0.3s ease-out;
+}
+@keyframes msgSlide {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.chat-msg.kitty {
+  align-self: flex-start;
+  background: white;
+  color: var(--text-primary);
+  border-bottom-left-radius: 4px;
+  border: 1.5px solid var(--accent-light);
+}
+[data-theme="night"] .chat-msg.kitty { background: rgba(60,45,80,0.8); border-color: #4A3D6A; }
+
+.chat-msg .msg-sender {
+  font-size: 10px; font-weight: bold; margin-bottom: 2px; opacity: 0.7;
+}
+
+.chat-input-area {
+  display: flex; gap: 8px; padding: 10px 12px;
+  border-top: 1.5px solid var(--accent-light);
+  background: white;
+}
+[data-theme="night"] .chat-input-area { background: #2A2240; border-color: #4A3D6A; }
+
+.chat-input-area input {
+  flex: 1; border: 2px solid var(--accent-light); border-radius: 20px;
+  padding: 8px 14px; font-size: 13px; font-family: inherit;
+  outline: none; color: var(--text-primary); background: var(--time-bg-start);
+  transition: border-color 0.3s;
+}
+.chat-input-area input:focus { border-color: var(--accent2); }
+[data-theme="night"] .chat-input-area input { background: #1E1A2E; border-color: #4A3D6A; }
+
+.chat-send-btn {
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  border: none; border-radius: 50%;
+  width: 36px; height: 36px;
+  font-size: 16px; color: white; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.chat-send-btn:hover { transform: scale(1.1); }
+.chat-send-btn:active { transform: scale(0.9); }
+
+/* ========== 标题区 ========== */
+.title {
+  font-size: 24px; font-weight: 800;
+  color: var(--accent);
+  margin: 2px 0 2px;
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+}
+.subtitle {
+  font-size: 12px; color: var(--text-secondary);
+  margin-bottom: 6px; letter-spacing: 1px;
+}
+
+/* 专属留言 */
+.dedication {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+  animation: dedicationGlow 2.5s ease-in-out infinite;
+  background: linear-gradient(135deg, var(--accent), #FF4080, var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+@keyframes dedicationGlow {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* ========== 时间显示 ========== */
+.time-display {
+  background: linear-gradient(150deg, var(--time-bg-start), var(--time-bg-end));
+  border-radius: 24px; padding: 16px; margin-bottom: 16px;
+  border: 2px dashed var(--accent-light);
+  position: relative;
+  transition: background 0.5s;
+}
+
+.time-decor {
+  position: absolute;
+  top: -10px; left: 50%; transform: translateX(-50%);
+  font-size: 14px; letter-spacing: 4px;
+  color: var(--accent); opacity: 0.7;
+}
+
+.current-time {
+  font-size: 54px; font-weight: bold;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-family: 'SF Mono','Cascadia Code','Courier New',monospace;
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.05);
+  margin-top: 4px;
+}
+.current-date {
+  font-size: 14px; color: var(--text-secondary); margin-top: 2px;
+}
+
+/* ========== 闹钟设置区 ========== */
+.section-label {
+  font-size: 13px; color: var(--accent); font-weight: bold;
+  margin-bottom: 8px; letter-spacing: 2px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.alarm-setter {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
+}
+
+.time-input-group {
+  display: flex; align-items: center; gap: 2px;
+  background: white; border-radius: 16px;
+  padding: 5px 10px;
+  border: 2px solid var(--accent-light);
+  transition: border-color 0.3s;
+}
+.time-input-group:focus-within { border-color: var(--accent2); }
+
+.time-input-group input {
+  width: 44px; border: none; outline: none;
+  font-size: 20px; font-weight: bold; text-align: center;
+  color: var(--text-primary); background: transparent;
+  font-family: 'SF Mono','Courier New',monospace;
+}
+.time-input-group .separator {
+  font-size: 20px; font-weight: bold; color: var(--accent2);
+}
+
+/* 铃声选择（添加闹钟时） */
+.sound-picker {
+  display: flex; align-items: center; gap: 4px;
+  margin-bottom: 10px; justify-content: center;
+}
+.sound-picker select {
+  border: 2px solid var(--accent-light);
+  border-radius: 12px; padding: 5px 8px;
+  font-size: 12px; font-family: inherit;
+  background: white; color: var(--text-primary);
+  cursor: pointer; outline: none;
+}
+.preview-btn {
+  background: var(--accent-light);
+  border: none; border-radius: 50%;
+  width: 26px; height: 26px;
+  font-size: 12px; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.preview-btn:hover { transform: scale(1.15); background: var(--accent2); color: white; }
+
+/* 按钮 */
+.btn {
+  border: none; cursor: pointer; border-radius: 20px;
+  padding: 9px 18px; font-size: 14px; font-weight: bold;
+  letter-spacing: 1px; transition: all 0.2s; font-family: inherit;
+}
+.btn:active { transform: scale(0.95); }
+
+.btn-add {
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  color: white; box-shadow: 0 4px 14px var(--shadow-color);
+  padding: 9px 14px; font-size: 18px; border-radius: 16px;
+}
+.btn-add:hover {
+  box-shadow: 0 6px 20px var(--shadow-color);
+  transform: translateY(-2px);
+}
+
+.btn-snooze {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: white; box-shadow: 0 4px 14px rgba(255,165,0,0.3);
+  animation: pulseGlow 1.5s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100% { box-shadow: 0 4px 14px rgba(255,165,0,0.3); }
+  50% { box-shadow: 0 4px 28px rgba(255,165,0,0.6); }
+}
+.btn-stop {
+  background: linear-gradient(135deg, #999, #777);
+  color: white; box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+
+/* ========== 闹钟列表 ========== */
+.alarm-list {
+  list-style: none; max-height: 190px; overflow-y: auto; padding: 0;
+}
+.alarm-list::-webkit-scrollbar { width: 4px; }
+.alarm-list::-webkit-scrollbar-thumb { background: var(--accent-light); border-radius: 10px; }
+
+.alarm-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: white; border-radius: 16px; padding: 10px 14px;
+  margin-bottom: 7px;
+  border: 2px solid transparent; transition: all 0.3s;
+  animation: slideIn 0.3s ease-out;
+}
+.alarm-item.ringing {
+  border-color: var(--accent);
+  animation: ringShake 0.3s ease-in-out infinite;
+  background: #FFF0F5;
+}
+@keyframes ringShake {
+  0%,100%{transform:translateX(0);}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}
+}
+@keyframes slideIn {
+  0%{transform:translateX(-20px);opacity:0;}100%{transform:translateX(0);opacity:1;}
+}
+
+.alarm-time-text {
+  font-size: 20px; font-weight: bold; color: var(--text-primary); letter-spacing: 2px;
+}
+.alarm-info {
+  display: flex; align-items: center; gap: 6px;
+}
+.alarm-sound-icon {
+  font-size: 14px; opacity: 0.5;
+}
+.alarm-label {
+  font-size: 11px; color: #999; margin-top: 1px;
+}
+.alarm-actions { display: flex; gap: 4px; align-items: center; }
+
+/* Toggle */
+.toggle { position: relative; width: 46px; height: 26px; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: #ddd; border-radius: 26px; transition: 0.3s;
+}
+.toggle-slider::before {
+  content: ''; position: absolute;
+  width: 20px; height: 20px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%; transition: 0.3s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+.toggle input:checked + .toggle-slider { background: var(--accent2); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+.btn-delete {
+  background: none; border: none; font-size: 18px; cursor: pointer;
+  padding: 4px 7px; border-radius: 50%; transition: all 0.2s; color: #ccc;
+}
+.btn-delete:hover { color: #E75480; background: #FFF0F5; }
+
+.no-alarm { color: #ccc; padding: 18px; font-size: 13px; }
+
+/* ========== 响铃弹窗 ========== */
+.ring-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.ring-overlay.active { display: flex; }
+
+.ring-dialog {
+  background: white; border-radius: 32px; padding: 28px 24px;
+  text-align: center;
+  animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+  box-shadow: 0 24px 64px var(--shadow-color);
+  border: 3px solid var(--accent2);
+  max-width: 90vw;
+}
+.ring-kitty { font-size: 56px; animation: ringShake 0.35s ease-in-out infinite; }
+.ring-title { font-size: 22px; font-weight: bold; color: var(--accent); margin: 8px 0; }
+.ring-time { font-size: 40px; font-weight: bold; color: var(--text-primary); margin-bottom: 18px; }
+.ring-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ========== 页脚 ========== */
+.visitor-counter {
+  text-align: center; margin-top: 10px;
+  font-size: 11px; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  flex-wrap: wrap;
+}
+.visitor-counter .vc-badge {
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  color: white; border-radius: 12px; padding: 2px 10px;
+  font-weight: bold; font-size: 13px;
+}
+
+.footer {
+  margin-top: 8px; font-size: 10px; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 460px) {
+  .main-container { padding: 18px 14px; border-radius: 32px; }
+  .current-time { font-size: 40px; }
+  .title { font-size: 20px; }
+  .time-input-group input { font-size: 17px; width: 36px; }
+  .alarm-time-text { font-size: 17px; }
+  .ring-time { font-size: 30px; }
+  .kitty-wrapper svg { width: 130px; }
+  .bmi-result-circle { width: 90px; height: 90px; }
+  .bmi-result-circle .bmi-number { font-size: 26px; }
+  .meal-card { min-width: 100%; }
+  .bmi-input-row { flex-direction: column; gap: 8px; }
+}
+
+/* ========== BMI 计算器 ========== */
+.bmi-section {
+  margin-top: 6px;
+}
+
+.bmi-input-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
+}
+
+.bmi-input-group {
+  display: flex; align-items: center; gap: 4px;
+  background: white; border-radius: 16px;
+  padding: 5px 10px;
+  border: 2px solid var(--accent-light);
+  transition: border-color 0.3s;
+}
+.bmi-input-group:focus-within { border-color: var(--accent2); }
+
+.bmi-input-group label {
+  font-size: 12px; color: var(--text-secondary);
+  white-space: nowrap; font-weight: bold;
+}
+
+.bmi-input-group input {
+  width: 55px; border: none; outline: none;
+  font-size: 18px; font-weight: bold; text-align: center;
+  color: var(--text-primary); background: transparent;
+  font-family: 'SF Mono','Courier New',monospace;
+}
+
+.bmi-input-group .unit {
+  font-size: 12px; color: var(--text-secondary);
+}
+
+.btn-bmi {
+  background: linear-gradient(135deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  color: white; box-shadow: 0 4px 14px var(--shadow-color);
+}
+.btn-bmi:hover { box-shadow: 0 6px 20px var(--shadow-color); transform: translateY(-2px); }
+
+/* BMI 结果区 */
+.bmi-result-area {
+  display: none;
+  animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.bmi-result-area.show { display: block; }
+
+.bmi-result-top {
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+
+.bmi-result-circle {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border: 4px solid;
+  background: white;
+  flex-shrink: 0;
+  transition: all 0.4s;
+}
+
+.bmi-result-circle .bmi-number {
+  font-size: 30px; font-weight: 900;
+  letter-spacing: 1px;
+  font-family: 'SF Mono','Courier New',monospace;
+}
+.bmi-result-circle .bmi-label {
+  font-size: 11px; font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.bmi-level-underweight { border-color: #5B9BD5; }
+.bmi-level-underweight .bmi-number, .bmi-level-underweight .bmi-label { color: #5B9BD5; }
+.bmi-level-normal { border-color: #4CAF50; }
+.bmi-level-normal .bmi-number, .bmi-level-normal .bmi-label { color: #4CAF50; }
+.bmi-level-overweight { border-color: #FF9800; }
+.bmi-level-overweight .bmi-number, .bmi-level-overweight .bmi-label { color: #FF9800; }
+.bmi-level-obese { border-color: #E75480; }
+.bmi-level-obese .bmi-number, .bmi-level-obese .bmi-label { color: #E75480; }
+
+.bmi-advice-short {
+  font-size: 13px; color: var(--text-primary);
+  text-align: left; line-height: 1.6; flex: 1; min-width: 180px;
+  background: rgba(255,255,255,0.5); padding: 10px 14px; border-radius: 14px;
+}
+
+/* BMI 推荐卡片 */
+.bmi-recommendations {
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.bmi-rec-card {
+  background: white; border-radius: 16px; padding: 12px 14px;
+  text-align: left;
+  border: 1.5px solid var(--accent-light);
+  transition: all 0.3s;
+}
+.bmi-rec-card:hover { border-color: var(--accent2); box-shadow: 0 4px 16px var(--shadow-color); }
+
+.bmi-rec-card .rec-icon {
+  font-size: 18px; margin-right: 4px;
+}
+
+.bmi-rec-card .rec-title {
+  font-size: 14px; font-weight: bold; color: var(--accent);
+  margin-bottom: 6px; display: flex; align-items: center; gap: 4px;
+}
+
+.bmi-rec-card .rec-content {
+  font-size: 12px; color: var(--text-primary); line-height: 1.7;
+}
+
+.bmi-rec-card .rec-content .food-item {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--time-bg-start), var(--time-bg-end));
+  padding: 2px 8px; border-radius: 10px; margin: 2px 3px;
+  font-size: 11px;
+  border: 1px solid var(--accent-light);
+}
+
+.bmi-rec-card .rec-content .exercise-item {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 0;
+}
+.bmi-rec-card .rec-content .exercise-item + .exercise-item {
+  border-top: 1px dashed rgba(0,0,0,0.05);
+}
+
+/* ========== 贪吃蛇游戏 ========== */
+.game-fab {
+  position: fixed; bottom: 84px; right: 24px; z-index: 200;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+  border: none; cursor: pointer;
+  font-size: 22px; color: white;
+  box-shadow: 0 6px 20px rgba(76,175,80,0.35);
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+  animation: fabBounce 2s ease-in-out infinite 0.5s;
+}
+.game-fab.match3 {
+  bottom: 144px;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+  animation: fabBounce 2s ease-in-out infinite 0.8s;
+}
+.game-fab.match3:hover { box-shadow: 0 8px 28px rgba(255,107,107,0.5); }
+.game-fab.tetris {
+  bottom: 204px;
+  background: linear-gradient(135deg, #7C4DFF, #448AFF);
+  box-shadow: 0 6px 20px rgba(124,77,255,0.4);
+  animation: fabBounce 2s ease-in-out infinite 1.1s;
+}
+.game-fab.tetris:hover { box-shadow: 0 8px 28px rgba(124,77,255,0.5); }
+.game-fab:hover { transform: scale(1.12); box-shadow: 0 8px 28px rgba(76,175,80,0.45); }
+.game-fab:active { transform: scale(0.9); }
+
+.game-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); z-index: 300;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.game-overlay.active { display: flex; }
+
+.game-panel {
+  background: white; border-radius: 28px;
+  padding: 16px; text-align: center;
+  animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  border: 3px solid var(--accent-light);
+  max-width: 95vw;
+}
+[data-theme="night"] .game-panel { background: #2A2240; border-color: #4A3D6A; }
+
+.game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; gap: 10px;
+}
+.game-header .game-title {
+  font-size: 16px; font-weight: bold; color: var(--accent);
+  display: flex; align-items: center; gap: 6px;
+}
+.game-score {
+  font-size: 18px; font-weight: 900; color: #4CAF50;
+  font-family: 'SF Mono','Courier New',monospace;
+}
+.game-close-btn {
+  background: rgba(0,0,0,0.1); border: none; border-radius: 50%;
+  width: 28px; height: 28px; font-size: 16px; cursor: pointer;
+  color: var(--text-secondary); transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.game-close-btn:hover { background: #E75480; color: white; }
+
+#snakeCanvas {
+  border-radius: 12px; display: block; margin: 0 auto;
+  max-width: 100%; height: auto;
+  background: linear-gradient(135deg, #F5FFE8, #E8F8E0);
+  border: 2px solid #C8E6C9;
+}
+[data-theme="night"] #snakeCanvas { background: linear-gradient(135deg, #1E2D1E, #1A281A); border-color: #2E4D2E; }
+
+.game-controls {
+  display: flex; gap: 6px; margin-top: 8px; justify-content: center; flex-wrap: wrap;
+}
+.btn-game {
+  border: none; border-radius: 14px; padding: 6px 14px;
+  font-size: 12px; font-weight: bold; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.btn-game:active { transform: scale(0.95); }
+.btn-game-start { background: linear-gradient(135deg, #4CAF50, #66BB6A); color: white; }
+.btn-game-start:hover { box-shadow: 0 4px 14px rgba(76,175,80,0.4); }
+.btn-game-pause { background: linear-gradient(135deg, #FFA726, #FFB74D); color: white; }
+.btn-game-reset { background: var(--accent-light); color: var(--text-primary); }
+
+/* 方向键（手机上用） */
+.game-dpad {
+  display: none;
+  margin-top: 8px;
+  grid-template-areas: ". up ." "left . right" ". down .";
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px; justify-content: center;
+}
+.game-dpad.show { display: grid; }
+
+.dpad-btn {
+  width: 48px; height: 48px; border-radius: 14px;
+  border: 2px solid var(--accent-light); background: white;
+  font-size: 20px; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.dpad-btn:active { background: var(--accent); color: white; transform: scale(0.9); }
+[data-theme="night"] .dpad-btn { background: rgba(40,30,60,0.7); border-color: #4A3D6A; color: #E8DCF0; }
+.dpad-btn.up { grid-area: up; }
+.dpad-btn.down { grid-area: down; }
+.dpad-btn.left { grid-area: left; }
+.dpad-btn.right { grid-area: right; }
+
+.game-hint {
+  font-size: 10px; color: var(--text-secondary); margin-top: 4px;
+}
+
+/* 排行榜 */
+.leaderboard-section {
+  margin-top: 8px; text-align: left;
+  border-top: 1px dashed var(--accent-light);
+  padding-top: 8px;
+}
+
+.leaderboard-name-row {
+  display: flex; gap: 6px; align-items: center; margin-bottom: 6px;
+}
+.leaderboard-name-row input {
+  flex: 1; border: 2px solid var(--accent-light); border-radius: 10px;
+  padding: 4px 10px; font-size: 12px; font-family: inherit;
+  outline: none; color: var(--text-primary); background: white;
+}
+.leaderboard-name-row input:focus { border-color: var(--accent2); }
+[data-theme="night"] .leaderboard-name-row input { background: #1E1A2E; border-color: #4A3D6A; }
+
+.btn-name-save {
+  border: none; background: var(--accent);
+  color: white; border-radius: 10px; padding: 4px 10px;
+  font-size: 11px; font-weight: bold; cursor: pointer;
+  white-space: nowrap; transition: all 0.2s; font-family: inherit;
+}
+.btn-name-save:hover { opacity: 0.85; }
+.btn-name-save:active { transform: scale(0.95); }
+
+.leaderboard-list {
+  list-style: none; padding: 0; max-height: 160px; overflow-y: auto;
+  font-size: 11px;
+}
+.leaderboard-list::-webkit-scrollbar { width: 3px; }
+.leaderboard-list::-webkit-scrollbar-thumb { background: var(--accent-light); border-radius: 10px; }
+
+.leaderboard-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 8px;
+  transition: background 0.2s;
+}
+.leaderboard-item:nth-child(odd) { background: rgba(0,0,0,0.02); }
+[data-theme="night"] .leaderboard-item:nth-child(odd) { background: rgba(255,255,255,0.03); }
+
+.leaderboard-item .lb-rank {
+  font-weight: 900; width: 22px; text-align: center;
+  font-size: 12px; flex-shrink: 0;
+}
+.lb-rank.gold { color: #FFD700; }
+.lb-rank.silver { color: #C0C0C0; }
+.lb-rank.bronze { color: #CD7F32; }
+
+.leaderboard-item .lb-name {
+  flex: 1; color: var(--text-primary); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.leaderboard-item .lb-score {
+  color: var(--accent); font-weight: 900; flex-shrink: 0;
+  font-family: 'SF Mono','Courier New',monospace;
+}
+.leaderboard-item .lb-date {
+  color: var(--text-secondary); font-size: 9px; flex-shrink: 0;
+}
+.leaderboard-empty {
+  text-align: center; color: var(--text-secondary);
+  font-size: 11px; padding: 8px; opacity: 0.6;
+}
+
+@media (min-width: 769px) {
+  .game-dpad.show { display: none; }
+  .game-hint.mobile { display: none; }
+}
+
+/* 消消乐专属 */
+#match3Canvas {
+  border-radius: 12px; display: block; margin: 0 auto;
+  border: 2px solid #FFCCCB;
+  touch-action: manipulation;
+}
+[data-theme="night"] #match3Canvas { border-color: #4A3D6A; }
+
+.match3-panel .game-score { color: #FF6B6B; }
+.match3-selected {
+  animation: match3Pulse 0.6s ease-in-out infinite;
+}
+@keyframes match3Pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.4) drop-shadow(0 0 6px gold); }
+}
+
+/* 俄罗斯方块 */
+#tetrisCanvas {
+  border-radius: 12px; display: block; margin: 0 auto;
+  max-width: 100%; height: auto;
+  border: 2px solid #D1C4E9;
+  background: #1a1a2e;
+}
+[data-theme="night"] #tetrisCanvas { border-color: #4A3D6A; }
+
+.tetris-panel .game-score { color: #7C4DFF; }
+
+.tetris-side {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+.tetris-next-box {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; color: var(--text-secondary); font-weight: bold;
+}
+.tetris-next-box canvas {
+  border-radius: 8px; border: 1.5px solid #D1C4E9;
+  background: #1a1a2e;
+}
+[data-theme="night"] .tetris-next-box canvas { border-color: #4A3D6A; }
+
+.tetris-info {
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 11px; color: var(--text-secondary); font-weight: bold;
+  min-width: 70px;
+}
+.tetris-info span { color: #7C4DFF; font-size: 14px; }
+
+/* ========== 英语单词学习 ========== */
+.english-section { margin-top: 8px; }
+
+.eng-progress-bar {
+  height: 6px; background: #eee; border-radius: 3px;
+  margin-bottom: 8px; overflow: hidden;
+}
+.eng-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--btn-gradient-1), var(--btn-gradient-2));
+  border-radius: 3px; transition: width 0.4s;
+}
+[data-theme="night"] .eng-progress-bar { background: #3A3060; }
+
+.eng-stats {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;
+}
+
+.eng-word-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-height: 300px; overflow-y: auto; padding-right: 4px;
+}
+.eng-word-grid::-webkit-scrollbar { width: 4px; }
+.eng-word-grid::-webkit-scrollbar-thumb { background: var(--accent-light); border-radius: 10px; }
+
+.eng-word-card {
+  background: white; border-radius: 12px;
+  padding: 8px 6px; text-align: center; cursor: pointer;
+  border: 1.5px solid var(--accent-light);
+  transition: all 0.3s; position: relative; min-height: 60px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  user-select: none;
+}
+.eng-word-card:hover { border-color: var(--accent2); transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-color); }
+.eng-word-card.flipped { background: linear-gradient(135deg, var(--time-bg-start), var(--time-bg-end)); border-color: var(--accent2); }
+.eng-word-card.learned { background: #E8F5E9; border-color: #4CAF50; opacity: 0.75; }
+.eng-word-card.learned::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: 11px; color: #4CAF50; font-weight: bold; }
+
+[data-theme="night"] .eng-word-card { background: rgba(40,30,60,0.7); border-color: #4A3D6A; }
+[data-theme="night"] .eng-word-card.flipped { background: #2A2240; }
+[data-theme="night"] .eng-word-card.learned { background: #1E3D2E; border-color: #4CAF50; }
+
+.eng-word-card .eng-en {
+  font-size: 12px; font-weight: 700; color: var(--text-primary);
+  letter-spacing: 0.5px; line-height: 1.3; word-break: break-word;
+}
+.eng-word-card .eng-cn {
+  font-size: 11px; color: var(--accent); margin-top: 2px;
+  display: none; font-weight: 500;
+}
+.eng-word-card.flipped .eng-cn { display: block; }
+.eng-word-card.flipped .eng-en { font-size: 10px; opacity: 0.6; }
+
+.eng-actions {
+  display: flex; gap: 8px; margin-top: 8px; justify-content: center; flex-wrap: wrap;
+}
+
+.btn-eng {
+  border: none; border-radius: 16px; padding: 6px 14px;
+  font-size: 12px; font-weight: bold; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.btn-eng:active { transform: scale(0.95); }
+
+.btn-eng-learned {
+  background: linear-gradient(135deg, #4CAF50, #81C784);
+  color: white; box-shadow: 0 2px 10px rgba(76,175,80,0.3);
+}
+.btn-eng-learned:hover { box-shadow: 0 4px 16px rgba(76,175,80,0.4); }
+
+.btn-eng-reset {
+  background: var(--accent-light); color: var(--text-primary);
+}
+.btn-eng-reset:hover { background: var(--accent2); color: white; }
+
+@media (max-width: 460px) {
+  .eng-word-grid { grid-template-columns: repeat(3, 1fr); }
+  .eng-word-card { min-height: 50px; padding: 6px 4px; }
+  .eng-word-card .eng-en { font-size: 10px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- 背景图案 -->
+<div class="bg-pattern"></div>
+<div id="heartsContainer"></div>
+
+<!-- 主容器 -->
+<div class="main-container">
+
+  <!-- 顶栏 -->
+  <div class="top-bar">
+    <div class="lang-switch" id="langSwitch">
+      <button class="lang-btn active" data-lang="zh" title="中文">🇨🇳 中文</button>
+      <button class="lang-btn" data-lang="en" title="English">🇺🇸 EN</button>
+      <button class="lang-btn" data-lang="ja" title="日本語">🇯🇵 日本語</button>
+    </div>
+    <button class="mode-toggle-btn" id="modeToggleBtn" title="日/夜模式">🌙</button>
+    <button class="settings-btn" id="settingsBtn" title="设置">⚙️</button>
+  </div>
+
+  <!-- 设置面板 -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-row">
+      <span class="settings-label">🌐 <span data-i18n="settings_lang">语言</span></span>
+      <div style="display:flex;gap:4px;">
+        <button class="lang-btn active" data-lang="zh" style="font-size:11px;">🇨🇳 中文</button>
+        <button class="lang-btn" data-lang="en" style="font-size:11px;">🇺🇸 EN</button>
+        <button class="lang-btn" data-lang="ja" style="font-size:11px;">🇯🇵 日本語</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">🎨 <span data-i18n="settings_theme">主题色</span></span>
+      <div class="theme-options" id="themeOptions">
+        <button class="theme-dot pink active" data-theme="classic" title="经典粉"></button>
+        <button class="theme-dot sakura" data-theme="sakura" title="樱花粉"></button>
+        <button class="theme-dot lavender" data-theme="lavender" title="薰衣草紫"></button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">🔔 <span data-i18n="settings_default_sound">默认铃声</span></span>
+      <select class="sound-select-sm" id="defaultSoundSelect"></select>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">🌗 <span data-i18n="settings_mode">显示模式</span></span>
+      <button class="mode-toggle-btn" id="modeToggleBtn2" title="切换日/夜" style="font-size:18px;">🌙</button>
+    </div>
+  </div>
+
+  <!-- Hello Kitty SVG 形象 -->
+  <div class="kitty-wrapper">
+    <svg class="kitty-dance" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+      <!-- 左耳 -->
+      <ellipse cx="50" cy="48" rx="28" ry="36" fill="#FFF5F5" stroke="#E8D8D8" stroke-width="2.5" transform="rotate(-15,50,48)"/>
+      <ellipse cx="50" cy="50" rx="17" ry="24" fill="#FFB3C8" opacity="0.7" transform="rotate(-15,50,50)"/>
+      <!-- 右耳 -->
+      <ellipse cx="150" cy="48" rx="28" ry="36" fill="#FFF5F5" stroke="#E8D8D8" stroke-width="2.5" transform="rotate(15,150,48)"/>
+      <ellipse cx="150" cy="50" rx="17" ry="24" fill="#FFB3C8" opacity="0.7" transform="rotate(15,150,50)"/>
+
+      <!-- 头部 -->
+      <ellipse cx="100" cy="100" rx="72" ry="62" fill="#FFFCFC" stroke="#E8D8D8" stroke-width="2.5"/>
+      <ellipse cx="85" cy="80" rx="40" ry="28" fill="white" opacity="0.5"/>
+
+      <!-- 眼睛 -->
+      <ellipse cx="78" cy="92" rx="8" ry="10.5" fill="#333"/>
+      <ellipse cx="122" cy="92" rx="8" ry="10.5" fill="#333"/>
+      <circle cx="81" cy="88" r="3" fill="white" opacity="0.8"/>
+      <circle cx="125" cy="88" r="3" fill="white" opacity="0.8"/>
+
+      <!-- 鼻子 -->
+      <ellipse cx="100" cy="108" rx="8" ry="6" fill="#FFD700"/>
+      <ellipse cx="98" cy="106" rx="3" ry="2" fill="white" opacity="0.5"/>
+
+      <!-- 胡须 -->
+      <line x1="30" y1="104" x2="70" y2="110" stroke="#C8C0C0" stroke-width="2" stroke-linecap="round"/>
+      <line x1="28" y1="115" x2="68" y2="114" stroke="#C8C0C0" stroke-width="2" stroke-linecap="round"/>
+      <line x1="170" y1="104" x2="130" y2="110" stroke="#C8C0C0" stroke-width="2" stroke-linecap="round"/>
+      <line x1="172" y1="115" x2="132" y2="114" stroke="#C8C0C0" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- 蝴蝶结 -->
+      <g transform="translate(142,28) rotate(12)">
+        <ellipse cx="-18" cy="0" rx="20" ry="15" fill="var(--bow-color)" transform="rotate(-20)"/>
+        <ellipse cx="18" cy="0" rx="20" ry="15" fill="var(--bow-color)" transform="rotate(20)"/>
+        <circle cx="0" cy="0" r="9" fill="#D04060"/>
+        <circle cx="-2" cy="-3" r="3" fill="white" opacity="0.4"/>
+      </g>
+
+      <!-- 身体 -->
+      <rect x="65" y="155" width="70" height="45" rx="20" fill="var(--accent)" opacity="0.8"/>
+      <line x1="100" y1="155" x2="100" y2="200" stroke="white" stroke-width="1.5" opacity="0.5" stroke-dasharray="4,3"/>
+      <circle cx="100" cy="175" r="3" fill="#FFD700" opacity="0.7"/>
+      <path d="M75,155 Q88,168 100,155 Q112,168 125,155" fill="white" opacity="0.7"/>
+
+      <!-- 小脚 -->
+      <ellipse cx="82" cy="200" rx="14" ry="8" fill="white" stroke="#E8D8D8" stroke-width="1.5"/>
+      <ellipse cx="118" cy="200" rx="14" ry="8" fill="white" stroke="#E8D8D8" stroke-width="1.5"/>
+    </svg>
+    <span class="kitty-speech">💬 笑笑起床了吗？</span>
+  </div>
+
+  <!-- 标题 -->
+  <h1 class="title" data-i18n="title">🎀 Hello Kitty 闹钟</h1>
+  <p class="subtitle" data-i18n="subtitle">✧ 让每一天都可爱地开始 ✧</p>
+  <p class="dedication">💝 飞飞给笑笑设置的爱心闹钟，么么哒 💝</p>
+
+  <!-- 当前时间 -->
+  <div class="time-display">
+    <div class="time-decor">✦ ✦ ✦</div>
+    <div class="current-date" id="currentDate">----年--月--日 星期-</div>
+    <div class="current-time" id="currentTime">--:--:--</div>
+  </div>
+
+  <!-- 闹钟设置 -->
+  <div class="section-label" data-i18n="set_alarm">⏰ 设置闹钟</div>
+  <div class="alarm-setter">
+    <div class="time-input-group">
+      <input type="number" id="alarmHour" min="0" max="23" placeholder="00" value="7">
+      <span class="separator">:</span>
+      <input type="number" id="alarmMinute" min="0" max="59" placeholder="00" value="0">
+    </div>
+    <button class="btn btn-add" onclick="addAlarm()" title="添加闹钟" data-i18n-title="add_alarm">＋</button>
+  </div>
+  <!-- 铃声选择 -->
+  <div class="sound-picker">
+    <select id="alarmSoundSelect"></select>
+    <button class="preview-btn" onclick="previewCurrentSound()" title="试听" data-i18n-title="preview">▶</button>
+  </div>
+
+  <!-- 闹钟列表 -->
+  <div class="section-label" data-i18n="my_alarms">📋 我的闹钟</div>
+  <ul class="alarm-list" id="alarmList">
+    <li class="no-alarm" data-i18n="no_alarms">还没有闹钟哦～ 设置一个吧！🌸</li>
+  </ul>
+
+  <!-- BMI 健康计算器 -->
+  <div class="bmi-section">
+    <div class="section-label">🍎 <span data-i18n="bmi_title">健康计算器</span></div>
+    <div class="bmi-input-row">
+      <div class="bmi-input-group">
+        <label data-i18n="bmi_height">身高</label>
+        <input type="number" id="bmiHeight" min="50" max="250" placeholder="165" value="165" step="0.1">
+        <span class="unit">cm</span>
+      </div>
+      <div class="bmi-input-group">
+        <label data-i18n="bmi_weight">体重</label>
+        <input type="number" id="bmiWeight" min="20" max="300" placeholder="55" value="55" step="0.1">
+        <span class="unit">kg</span>
+      </div>
+      <button class="btn btn-bmi" onclick="calculateBMI()" data-i18n-title="bmi_calc_btn">💪 计算</button>
+    </div>
+    <div class="bmi-result-area" id="bmiResultArea">
+      <div class="bmi-result-top">
+        <div class="bmi-result-circle" id="bmiCircle">
+          <span class="bmi-number" id="bmiNumber">--</span>
+          <span class="bmi-label" id="bmiLevel">--</span>
+        </div>
+        <div class="bmi-advice-short" id="bmiAdviceShort"></div>
+      </div>
+      <div class="bmi-recommendations" id="bmiRecommendations"></div>
+    </div>
+  </div>
+
+  <!-- 英语单词打卡 -->
+  <div class="english-section">
+    <div class="section-label">📖 <span data-i18n="eng_title">每日英语打卡</span></div>
+    <div class="eng-progress-bar"><div class="eng-progress-fill" id="engProgressFill" style="width:0%"></div></div>
+    <div class="eng-stats">
+      <span id="engStatsText">🎯 今日目标：40个六级单词</span>
+      <button class="btn-eng btn-eng-reset" onclick="resetEngProgress()" data-i18n="eng_reset">🔄 重新开始</button>
+    </div>
+    <div class="eng-word-grid" id="engWordGrid"></div>
+    <div class="eng-actions">
+      <button class="btn-eng btn-eng-learned" onclick="markAllLearned()" data-i18n="eng_mark_all">✅ 全部已学</button>
+      <button class="btn-eng btn-eng-reset" onclick="flipAllCards()" data-i18n="eng_flip_all">🔄 全部翻转</button>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <div class="visitor-counter">
+    👀 <span data-i18n="visitor_today">今日访客</span>：<span class="vc-badge" id="visitorToday">-</span>
+    &nbsp;·&nbsp;
+    🌍 <span data-i18n="visitor_total">累计访客</span>：<span class="vc-badge" id="visitorTotal">-</span>
+  </div>
+  <div class="footer"><span data-i18n="footer">Made with 💖 · Hello Kitty Alarm Clock</span></div>
+</div>
+
+<!-- 响铃弹窗 -->
+<div class="ring-overlay" id="ringOverlay">
+  <div class="ring-dialog">
+    <div class="ring-kitty">🔔</div>
+    <div class="ring-title" data-i18n="ring_title">叮铃铃～ 该起床啦！</div>
+    <div class="ring-time" id="ringTime">07:00</div>
+    <div class="ring-buttons">
+      <button class="btn btn-snooze" onclick="snoozeAlarm()" data-i18n="ring_snooze">😴 再睡5分钟</button>
+      <button class="btn btn-stop" onclick="stopAlarm()" data-i18n="ring_stop">✋ 关闭闹钟</button>
+    </div>
+  </div>
+</div>
+
+<!-- 聊天 FAB 按钮 -->
+<button class="chat-fab" id="chatFab" title="和Kitty聊天吧～">💬</button>
+<button class="game-fab" id="gameFab" title="贪吃蛇">🐍</button>
+<button class="game-fab match3" id="match3Fab" title="消消乐">🍬</button>
+<button class="game-fab tetris" id="tetrisFab" title="俄罗斯方块">🧱</button>
+
+<!-- 聊天面板 -->
+<div class="chat-overlay" id="chatOverlay">
+  <div class="chat-panel">
+    <div class="chat-header">
+      <span class="chat-kitty-icon">🎀</span>
+      <span class="chat-name" data-i18n="chat_title">和 Hello Kitty 聊天</span>
+      <button class="chat-close-btn" id="chatCloseBtn">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg kitty">
+        <div class="msg-sender">🎀 Kitty</div>
+        <span data-i18n="chat_greeting">嗨～我是Hello Kitty！来和我聊天吧～</span>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" data-i18n-placeholder="chat_placeholder" placeholder="输入你想说的话…">
+      <button class="chat-send-btn" id="chatSendBtn">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- 贪吃蛇游戏 -->
+<div class="game-overlay" id="gameOverlay">
+  <div class="game-panel">
+    <div class="game-header">
+      <span class="game-title">🐍 <span data-i18n="snake_title">贪吃蛇</span></span>
+      <span class="game-score">🍎 <span id="snakeScore">0</span></span>
+      <button class="game-close-btn" id="gameCloseBtn">✕</button>
+    </div>
+    <canvas id="snakeCanvas" width="416" height="416"></canvas>
+    <div class="game-hint" data-i18n="snake_hint_eternal" style="color:var(--accent);font-weight:bold;">♾️ 永恒模式：穿墙会从对面出来，撞自己只会变短</div>
+    <div class="game-hint mobile" data-i18n="snake_hint_mobile">👇 用下方方向键控制</div>
+    <div class="game-hint" data-i18n="snake_hint_desktop" style="display:none;">⌨️ 方向键控制 | 空格暂停</div>
+    <div class="game-dpad show" id="gameDpad">
+      <button class="dpad-btn up" data-dir="up">▲</button>
+      <button class="dpad-btn left" data-dir="left">◀</button>
+      <button class="dpad-btn right" data-dir="right">▶</button>
+      <button class="dpad-btn down" data-dir="down">▼</button>
+    </div>
+    <div class="game-controls">
+      <button class="btn-game btn-game-start" id="snakeStartBtn" data-i18n="snake_start">▶ 开始</button>
+      <button class="btn-game btn-game-pause" id="snakePauseBtn" data-i18n="snake_pause">⏸ 暂停</button>
+      <button class="btn-game btn-game-reset" id="snakeResetBtn" data-i18n="snake_reset">🔄 重置</button>
+      <button class="btn-game" id="snakeEndBtn" data-i18n="snake_end" style="background:linear-gradient(135deg,#FF5252,#FF8A80);color:white;">🏁 结束记录</button>
+    </div>
+    <div class="leaderboard-section">
+      <div class="leaderboard-name-row">
+        <input type="text" id="snakeNameInput" maxlength="12" data-i18n-placeholder="lb_name_placeholder" placeholder="输入你的昵称…">
+        <button class="btn-name-save" onclick="saveSnakeName()" data-i18n="lb_save_name">💾 保存</button>
+      </div>
+      <div class="section-label" style="font-size:12px;margin-bottom:4px;">🏆 <span data-i18n="lb_title">排行榜</span></div>
+      <ul class="leaderboard-list" id="snakeLeaderboard"><li class="leaderboard-empty" data-i18n="lb_empty">还没有记录～快来挑战吧！</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- 开心消消乐 -->
+<div class="game-overlay" id="match3Overlay">
+  <div class="game-panel match3-panel">
+    <div class="game-header">
+      <span class="game-title">🍬 <span data-i18n="match3_title">开心消消乐</span></span>
+      <span class="game-score">⭐ <span id="match3Score">0</span></span>
+      <button class="game-close-btn" id="match3CloseBtn">✕</button>
+    </div>
+    <canvas id="match3Canvas" width="320" height="320"></canvas>
+    <div class="game-hint" data-i18n="match3_hint">👆 点击两个相邻的糖果交换，三个连成一线即可消除！</div>
+    <div class="game-controls">
+      <button class="btn-game btn-game-start" id="match3StartBtn" data-i18n="match3_start">▶ 开始</button>
+      <button class="btn-game btn-game-reset" id="match3ResetBtn" data-i18n="match3_reset">🔄 重新开始</button>
+      <button class="btn-game btn-game-pause" id="match3EndBtn" data-i18n="match3_end">🏁 结束记录</button>
+    </div>
+    <div class="leaderboard-section">
+      <div class="leaderboard-name-row">
+        <input type="text" id="match3NameInput" maxlength="12" data-i18n-placeholder="lb_name_placeholder" placeholder="输入你的昵称…">
+        <button class="btn-name-save" onclick="saveMatch3Name()" data-i18n="lb_save_name">💾 保存</button>
+      </div>
+      <div class="section-label" style="font-size:12px;margin-bottom:4px;">🏆 <span data-i18n="lb_title">排行榜</span></div>
+      <ul class="leaderboard-list" id="match3Leaderboard"><li class="leaderboard-empty" data-i18n="lb_empty">还没有记录～快来挑战吧！</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- 俄罗斯方块 -->
+<div class="game-overlay" id="tetrisOverlay">
+  <div class="game-panel tetris-panel">
+    <div class="game-header">
+      <span class="game-title">🧱 <span data-i18n="tetris_title">俄罗斯方块</span></span>
+      <span class="game-score">⭐ <span id="tetrisScore">0</span></span>
+      <button class="game-close-btn" id="tetrisCloseBtn">✕</button>
+    </div>
+    <div class="tetris-side">
+      <canvas id="tetrisCanvas" width="240" height="480"></canvas>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="tetris-next-box">
+          <span data-i18n="tetris_next">NEXT</span>
+          <canvas id="tetrisNextCanvas" width="80" height="80"></canvas>
+        </div>
+        <div class="tetris-info">
+          <div data-i18n="tetris_lines">行数</div><span id="tetrisLines">0</span>
+          <div data-i18n="tetris_level">等级</div><span id="tetrisLevel">1</span>
+        </div>
+      </div>
+    </div>
+    <div class="game-hint" data-i18n="tetris_hint">⌨️ ← → 移动 | ↑ 旋转 | ↓ 加速 | 空格 硬降</div>
+    <div class="game-dpad show" id="tetrisDpad" style="display:none;">
+      <button class="dpad-btn up" id="tetrisRotate">🔄</button>
+      <button class="dpad-btn left" id="tetrisLeft">◀</button>
+      <button class="dpad-btn right" id="tetrisRight">▶</button>
+      <button class="dpad-btn down" id="tetrisDrop">▼▼</button>
+    </div>
+    <div class="game-controls">
+      <button class="btn-game btn-game-start" id="tetrisStartBtn" data-i18n="tetris_start">▶ 开始</button>
+      <button class="btn-game btn-game-pause" id="tetrisPauseBtn" data-i18n="tetris_pause">⏸ 暂停</button>
+      <button class="btn-game btn-game-reset" id="tetrisResetBtn" data-i18n="tetris_reset">🔄 重置</button>
+      <button class="btn-game" id="tetrisEndBtn" data-i18n="tetris_end" style="background:linear-gradient(135deg,#FF5252,#FF8A80);color:white;">🏁 结束记录</button>
+    </div>
+    <div class="leaderboard-section">
+      <div class="leaderboard-name-row">
+        <input type="text" id="tetrisNameInput" maxlength="12" data-i18n-placeholder="lb_name_placeholder" placeholder="输入你的昵称…">
+        <button class="btn-name-save" onclick="saveTetrisName()" data-i18n="lb_save_name">💾 保存</button>
+      </div>
+      <div class="section-label" style="font-size:12px;margin-bottom:4px;">🏆 <span data-i18n="lb_title">排行榜</span></div>
+      <ul class="leaderboard-list" id="tetrisLeaderboard"><li class="leaderboard-empty" data-i18n="lb_empty">还没有记录～快来挑战吧！</li></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== i18n 字典 ====================
+const I18N = {
+  zh: {
+    title: '🎀 Hello Kitty 闹钟',
+    subtitle: '✧ 让每一天都可爱地开始 ✧',
+    set_alarm: '⏰ 设置闹钟',
+    my_alarms: '📋 我的闹钟',
+    no_alarms: '还没有闹钟哦～ 设置一个吧！🌸',
+    add_alarm: '添加闹钟',
+    preview: '试听',
+    footer: 'Made with 💖 · Hello Kitty Alarm Clock',
+    ring_title: '叮铃铃～ 该起床啦！',
+    ring_snooze: '😴 再睡5分钟',
+    ring_stop: '✋ 关闭闹钟',
+    settings_lang: '语言',
+    settings_theme: '主题色',
+    settings_default_sound: '默认铃声',
+    settings_mode: '显示模式',
+    mode_day: '日间模式',
+    mode_night: '夜间模式',
+    chat_title: '和 Hello Kitty 聊天',
+    chat_greeting: '嗨～我是Hello Kitty！来和我聊天吧～',
+    chat_placeholder: '输入你想说的话…',
+    chat_kitty_name: 'Kitty',
+    chat_you: '你',
+    eng_title: '📖 每日英语打卡',
+    eng_progress: '已学 {0}/{1} 个单词',
+    eng_reset: '🔄 重新开始',
+    eng_mark_all: '✅ 全部已学',
+    eng_flip_all: '🔄 全部翻转',
+    eng_tap_hint: '👆 点击卡片查看释义',
+    eng_goal: '🎯 今日目标：40个六级单词',
+    snake_title: '🐍 贪吃蛇',
+    snake_start: '▶ 开始',
+    snake_pause: '⏸ 暂停',
+    snake_reset: '🔄 重新开始',
+    snake_hint_mobile: '👇 用下方方向键控制',
+    snake_hint_desktop: '⌨️ 方向键控制 | 空格暂停',
+    snake_gameover: '游戏结束！得分：',
+    visitor_today: '今日访客',
+    visitor_total: '累计访客',
+    lb_loading: '加载中…',
+    snake_hint_eternal: '♾️ 永恒模式：穿墙会从对面出来，撞自己只会变短',
+    snake_end: '🏁 结束记录',
+    tetris_title: '🧱 俄罗斯方块',
+    tetris_start: '▶ 开始',
+    tetris_pause: '⏸ 暂停',
+    tetris_reset: '🔄 重置',
+    tetris_end: '🏁 结束记录',
+    tetris_next: 'NEXT',
+    tetris_lines: '行数',
+    tetris_level: '等级',
+    tetris_hint: '⌨️ ← → 移动 | ↑ 旋转 | ↓ 加速 | 空格 硬降',
+    match3_title: '🍬 开心消消乐',
+    match3_start: '▶ 开始',
+    match3_reset: '🔄 重新开始',
+    match3_hint: '👆 点击两个相邻的糖果交换，三个连成一线即可消除！',
+    match3_gameover: '🎉 游戏结束！总分：',
+    match3_end: '🏁 结束记录',
+    lb_title: '🏆 排行榜',
+    lb_name_placeholder: '输入你的昵称…',
+    lb_save_name: '💾 保存',
+    lb_empty: '还没有记录～快来挑战吧！',
+    lb_score_saved: '成绩已记录！',
+    sound_beep: '经典滴滴',
+    sound_melody: '可爱旋律',
+    sound_chime: '轻柔风铃',
+    sound_vibrato: '叮铃铃',
+    sound_pop: '活力节拍',
+    alarm_midnight: '🌙 深夜闹钟',
+    alarm_early: '🌅 早起闹钟',
+    alarm_morning: '☀️ 上午闹钟',
+    alarm_noon: '🍱 午间闹钟',
+    alarm_afternoon: '🌤️ 下午闹钟',
+    alarm_evening: '🌆 晚间闹钟',
+    alarm_night: '🌙 夜间闹钟',
+    enabled: '已开启',
+    disabled: '已关闭',
+    delete_btn: '删除',
+    theme_classic: '经典粉',
+    theme_sakura: '樱花粉',
+    theme_lavender: '薰衣草紫',
+    // BMI
+    bmi_title: '🍎 健康计算器',
+    bmi_height: '身高',
+    bmi_weight: '体重',
+    bmi_calc_btn: '计算BMI',
+    bmi_level_underweight: '偏瘦',
+    bmi_level_normal: '标准',
+    bmi_level_overweight: '偏胖',
+    bmi_level_obese: '肥胖',
+    bmi_advice_underweight: '你的体重偏轻哦～需要加强营养，多吃高蛋白食物，配合力量训练增肌。一日多餐，保证充足热量摄入！💪',
+    bmi_advice_normal: '太棒了！你的体重非常标准，保持均衡饮食和规律运动，继续维持健康的生活方式吧～🎉',
+    bmi_advice_overweight: '体重稍微超标了一点，建议控制碳水化合物摄入，增加有氧运动，每周至少运动4次，每次30分钟以上～🏃',
+    bmi_advice_obese: '需要注意健康管理啦！建议咨询营养师制定减重计划，严格控制饮食+每天坚持运动，循序渐进～❤️',
+    // 三餐推荐 — 偏瘦
+    breakfast_underweight: '全脂牛奶 🥛 + 鸡蛋 🥚 + 花生酱吐司 🍞 + 香蕉 🍌',
+    lunch_underweight: '牛肉盖饭 🍚 + 西兰花 🥦 + 豆腐汤 🍲 + 牛油果 🥑',
+    dinner_underweight: '三文鱼 🐟 + 土豆泥 🥔 + 炒菠菜 🌿 + 坚果酸奶 🥜',
+    exercise_underweight: '力量训练（哑铃/深蹲）🏋️ | 每周3-4次，每次40分钟 | 重点增肌不减脂',
+    // 三餐推荐 — 标准
+    breakfast_normal: '燕麦粥 🥣 + 水煮蛋 🥚 + 苹果 🍎 + 全麦面包 🍞',
+    lunch_normal: '鸡胸肉沙拉 🥗 + 糙米饭 🍚 + 时令蔬菜 🥬 + 味噌汤 🍵',
+    dinner_normal: '清蒸鱼 🐠 + 杂粮饭 🌾 + 炒时蔬 🥒 + 水果杯 🍓',
+    exercise_normal: '有氧+力量结合 🏊 | 每周3-5次，每次30-45分钟 | 保持即可',
+    // 三餐推荐 — 偏胖
+    breakfast_overweight: '无糖豆浆 🥛 + 蛋白 🥚 + 燕麦片 🥣 + 小番茄 🍅',
+    lunch_overweight: '水煮鸡胸 🍗 + 大量蔬菜沙拉 🥗 + 半碗糙米 🍚',
+    dinner_overweight: '蒸蔬菜 🥦 + 豆腐 🍲 + 少量鱼肉 🐟 + 黄瓜 🥒',
+    exercise_overweight: '有氧运动（跑步/游泳/跳绳）🏃 | 每周4-5次，每次40分钟 | 配合力量训练',
+    // 三餐推荐 — 肥胖
+    breakfast_obese: '脱脂牛奶 🥛 + 蛋白2个 🥚 + 蔬菜汁 🥬 + 半片全麦面包',
+    lunch_obese: '水煮鸡胸/鱼肉 🍗 + 大量绿叶菜 🥗 + 魔芋面 🍜',
+    dinner_obese: '蒸蔬菜拼盘 🥦 + 豆腐汤 🍲 + 少量虾仁 🦐 + 生黄瓜 🥒',
+    exercise_obese: '低强度有氧（快走/骑行/游泳）🚶 | 每天30-60分钟 | 渐进增加强度',
+    bmi_rec_breakfast: '🌅 早餐推荐',
+    bmi_rec_lunch: '☀️ 午餐推荐',
+    bmi_rec_dinner: '🌙 晚餐推荐',
+    bmi_rec_exercise: '🏋️ 运动健身推荐',
+  },
+  en: {
+    title: '🎀 Hello Kitty Alarm Clock',
+    subtitle: '✧ Start every day cutely ✧',
+    set_alarm: '⏰ Set Alarm',
+    my_alarms: '📋 My Alarms',
+    no_alarms: 'No alarms yet～ Set one! 🌸',
+    add_alarm: 'Add Alarm',
+    preview: 'Preview',
+    footer: 'Made with 💖 · Hello Kitty Alarm Clock',
+    ring_title: 'Ring ring～ Time to wake up!',
+    ring_snooze: '😴 Snooze 5 min',
+    ring_stop: '✋ Stop',
+    settings_lang: 'Language',
+    settings_theme: 'Theme',
+    settings_default_sound: 'Default Sound',
+    settings_mode: 'Display Mode',
+    mode_day: 'Day Mode',
+    mode_night: 'Night Mode',
+    chat_title: 'Chat with Hello Kitty',
+    chat_greeting: 'Hi～ I\'m Hello Kitty! Chat with me～',
+    chat_placeholder: 'Type something…',
+    chat_kitty_name: 'Kitty',
+    chat_you: 'You',
+    eng_title: '📖 Daily English',
+    eng_progress: 'Learned {0}/{1} words',
+    eng_reset: '🔄 Reset',
+    eng_mark_all: '✅ Mark All',
+    eng_flip_all: '🔄 Flip All',
+    eng_tap_hint: '👆 Tap card to see meaning',
+    eng_goal: '🎯 Today: 40 CET-6 Words',
+    snake_title: '🐍 Snake Game',
+    snake_start: '▶ Start',
+    snake_pause: '⏸ Pause',
+    snake_reset: '🔄 Reset',
+    snake_hint_mobile: '👇 Use d-pad below',
+    snake_hint_desktop: '⌨️ Arrow keys | Space to pause',
+    snake_gameover: 'Game Over! Score: ',
+    visitor_today: 'Today',
+    visitor_total: 'Total',
+    lb_loading: 'Loading…',
+    snake_hint_eternal: '♾️ Eternal Mode: Wrap through walls, hitting yourself just trims the tail',
+    snake_end: '🏁 End & Save',
+    tetris_title: '🧱 Tetris',
+    tetris_start: '▶ Start',
+    tetris_pause: '⏸ Pause',
+    tetris_reset: '🔄 Reset',
+    tetris_end: '🏁 End & Save',
+    tetris_next: 'NEXT',
+    tetris_lines: 'Lines',
+    tetris_level: 'Level',
+    tetris_hint: '⌨️ ← → Move | ↑ Rotate | ↓ Drop | Space Hard Drop',
+    match3_title: '🍬 Happy Match',
+    match3_start: '▶ Start',
+    match3_reset: '🔄 Reset',
+    match3_hint: '👆 Tap two adjacent candies to swap, match 3 in a row!',
+    match3_gameover: '🎉 Game Over! Total: ',
+    match3_end: '🏁 End & Save',
+    lb_title: '🏆 Leaderboard',
+    lb_name_placeholder: 'Enter your name…',
+    lb_save_name: '💾 Save',
+    lb_empty: 'No records yet～ Come play!',
+    lb_score_saved: 'Score saved!',
+    sound_beep: 'Classic Beep',
+    sound_melody: 'Cute Melody',
+    sound_chime: 'Soft Chime',
+    sound_vibrato: 'Jingle Bell',
+    sound_pop: 'Pop Beat',
+    alarm_midnight: '🌙 Late Night',
+    alarm_early: '🌅 Early Morning',
+    alarm_morning: '☀️ Morning',
+    alarm_noon: '🍱 Noon',
+    alarm_afternoon: '🌤️ Afternoon',
+    alarm_evening: '🌆 Evening',
+    alarm_night: '🌙 Night',
+    enabled: 'On',
+    disabled: 'Off',
+    delete_btn: 'Delete',
+    theme_classic: 'Classic Pink',
+    theme_sakura: 'Sakura',
+    theme_lavender: 'Lavender',
+    // BMI
+    bmi_title: '🍎 Health Calculator',
+    bmi_height: 'Height',
+    bmi_weight: 'Weight',
+    bmi_calc_btn: 'Calculate BMI',
+    bmi_level_underweight: 'Underweight',
+    bmi_level_normal: 'Normal',
+    bmi_level_overweight: 'Overweight',
+    bmi_level_obese: 'Obese',
+    bmi_advice_underweight: 'You are underweight～ Eat more protein-rich foods, pair with strength training to build muscle. Have multiple meals and ensure adequate calorie intake! 💪',
+    bmi_advice_normal: 'Awesome! Your weight is perfect. Keep a balanced diet and regular exercise to maintain your healthy lifestyle～🎉',
+    bmi_advice_overweight: 'A bit over the ideal weight. Try reducing carb intake and increasing cardio. Exercise at least 4 times a week, 30+ min each～🏃',
+    bmi_advice_obese: 'Time to focus on health! Consider consulting a nutritionist, strictly control diet + daily exercise, take it step by step～❤️',
+    breakfast_underweight: 'Whole milk 🥛 + Eggs 🥚 + Peanut butter toast 🍞 + Banana 🍌',
+    lunch_underweight: 'Beef rice bowl 🍚 + Broccoli 🥦 + Tofu soup 🍲 + Avocado 🥑',
+    dinner_underweight: 'Salmon 🐟 + Mashed potato 🥔 + Sautéed spinach 🌿 + Yogurt with nuts 🥜',
+    exercise_underweight: 'Strength training (dumbbells/squats) 🏋️ | 3-4x/week, 40 min each | Focus on muscle gain',
+    breakfast_normal: 'Oatmeal 🥣 + Boiled egg 🥚 + Apple 🍎 + Whole wheat bread 🍞',
+    lunch_normal: 'Chicken breast salad 🥗 + Brown rice 🍚 + Seasonal veggies 🥬 + Miso soup 🍵',
+    dinner_normal: 'Steamed fish 🐠 + Mixed grain rice 🌾 + Stir-fried veggies 🥒 + Fruit cup 🍓',
+    exercise_normal: 'Cardio + Strength combo 🏊 | 3-5x/week, 30-45 min each | Maintain balance',
+    breakfast_overweight: 'Sugar-free soy milk 🥛 + Egg whites 🥚 + Oatmeal 🥣 + Cherry tomatoes 🍅',
+    lunch_overweight: 'Poached chicken breast 🍗 + Large veggie salad 🥗 + Half bowl brown rice 🍚',
+    dinner_overweight: 'Steamed vegetables 🥦 + Tofu 🍲 + Small portion fish 🐟 + Cucumber 🥒',
+    exercise_overweight: 'Cardio (running/swimming/jump rope) 🏃 | 4-5x/week, 40 min each | Add strength training',
+    breakfast_obese: 'Skim milk 🥛 + 2 egg whites 🥚 + Green veggie juice 🥬 + Half slice whole wheat',
+    lunch_obese: 'Poached chicken/fish 🍗 + Large leafy greens 🥗 + Konjac noodles 🍜',
+    dinner_obese: 'Steamed veggie platter 🥦 + Tofu soup 🍲 + A few shrimp 🦐 + Raw cucumber 🥒',
+    exercise_obese: 'Low-intensity cardio (brisk walk/cycling/swim) 🚶 | 30-60 min daily | Gradually increase',
+    bmi_rec_breakfast: '🌅 Breakfast',
+    bmi_rec_lunch: '☀️ Lunch',
+    bmi_rec_dinner: '🌙 Dinner',
+    bmi_rec_exercise: '🏋️ Exercise',
+  },
+  ja: {
+    title: '🎀 ハローキティ 目覚まし時計',
+    subtitle: '✧ 毎日をかわいく始めよう ✧',
+    set_alarm: '⏰ アラーム設定',
+    my_alarms: '📋 マイアラーム',
+    no_alarms: 'まだアラームがありません～ 設定しましょう！🌸',
+    add_alarm: 'アラーム追加',
+    preview: '試聴',
+    footer: 'Made with 💖 · ハローキティ 目覚まし時計',
+    ring_title: 'リンリン～ 起きる時間だよ！',
+    ring_snooze: '😴 あと5分',
+    ring_stop: '✋ 停止',
+    settings_lang: '言語',
+    settings_theme: 'テーマ',
+    settings_default_sound: 'デフォルト着信音',
+    settings_mode: '表示モード',
+    mode_day: '昼モード',
+    mode_night: '夜モード',
+    chat_title: 'ハローキティとチャット',
+    chat_greeting: 'こんにちは～キティだよ！おしゃべりしよう～',
+    chat_placeholder: 'メッセージを入力…',
+    chat_kitty_name: 'キティ',
+    chat_you: 'あなた',
+    eng_title: '📖 デイリー英語',
+    eng_progress: '学習済み {0}/{1} 単語',
+    eng_reset: '🔄 リセット',
+    eng_mark_all: '✅ 全学習済み',
+    eng_flip_all: '🔄 全反転',
+    eng_tap_hint: '👆 カードをタップして意味を表示',
+    eng_goal: '🎯 今日の目標：40単語',
+    snake_title: '🐍 スネークゲーム',
+    snake_start: '▶ スタート',
+    snake_pause: '⏸ 一時停止',
+    snake_reset: '🔄 リセット',
+    snake_hint_mobile: '👇 下の方向ボタンで操作',
+    snake_hint_desktop: '⌨️ 矢印キー操作 | スペースで一時停止',
+    snake_gameover: 'ゲームオーバー！スコア：',
+    visitor_today: '今日',
+    visitor_total: '累計',
+    lb_loading: '読み込み中…',
+    snake_hint_eternal: '♾️ エターナルモード：壁を抜けると反対側から出る、自分に当たると短くなるだけ',
+    snake_end: '🏁 終了して保存',
+    tetris_title: '🧱 テトリス',
+    tetris_start: '▶ スタート',
+    tetris_pause: '⏸ 一時停止',
+    tetris_reset: '🔄 リセット',
+    tetris_end: '🏁 終了して保存',
+    tetris_next: 'NEXT',
+    tetris_lines: 'ライン',
+    tetris_level: 'レベル',
+    tetris_hint: '⌨️ ← → 移動 | ↑ 回転 | ↓ 落下 | スペース ハードドロップ',
+    match3_title: '🍬 ハッピーマッチ',
+    match3_start: '▶ スタート',
+    match3_reset: '🔄 リセット',
+    match3_hint: '👆 隣り合うキャンディをタップして入れ替え、3つ揃えよう！',
+    match3_gameover: '🎉 ゲーム終了！合計：',
+    match3_end: '🏁 終了して保存',
+    lb_title: '🏆 ランキング',
+    lb_name_placeholder: '名前を入力…',
+    lb_save_name: '💾 保存',
+    lb_empty: 'まだ記録がありません～遊んでね！',
+    lb_score_saved: 'スコアを保存しました！',
+    sound_beep: 'クラシックビープ',
+    sound_melody: 'かわいいメロディー',
+    sound_chime: 'ソフトチャイム',
+    sound_vibrato: 'ジングルベル',
+    sound_pop: 'ポップビート',
+    alarm_midnight: '🌙 深夜',
+    alarm_early: '🌅 早朝',
+    alarm_morning: '☀️ 午前',
+    alarm_noon: '🍱 正午',
+    alarm_afternoon: '🌤️ 午後',
+    alarm_evening: '🌆 夕方',
+    alarm_night: '🌙 夜間',
+    enabled: 'オン',
+    disabled: 'オフ',
+    delete_btn: '削除',
+    theme_classic: 'クラシックピンク',
+    theme_sakura: 'さくら',
+    theme_lavender: 'ラベンダー',
+    // BMI
+    bmi_title: '🍎 健康計算機',
+    bmi_height: '身長',
+    bmi_weight: '体重',
+    bmi_calc_btn: 'BMI計算',
+    bmi_level_underweight: '痩せ型',
+    bmi_level_normal: '標準',
+    bmi_level_overweight: 'やや肥満',
+    bmi_level_obese: '肥満',
+    bmi_advice_underweight: '体重が少し軽いですね～高タンパク質の食事を増やし、筋力トレーニングで筋肉をつけましょう。何回かに分けてしっかりカロリーを摂取して！💪',
+    bmi_advice_normal: '素晴らしい！とても標準的な体重です。バランスの取れた食事と定期的な運動を続けて、健康的な生活を維持しましょう～🎉',
+    bmi_advice_overweight: '少し体重がオーバー気味です。炭水化物を控えめにして有酸素運動を増やし、週4回以上・1回30分以上を目指しましょう～🏃',
+    bmi_advice_obese: '健康管理が必要です！栄養士に相談して減量計画を立て、食事制限＋毎日の運動を習慣に。無理せず少しずつ～❤️',
+    breakfast_underweight: '全乳 🥛 + 卵 🥚 + ピーナッツバタートースト 🍞 + バナナ 🍌',
+    lunch_underweight: '牛丼 🍚 + ブロッコリー 🥦 + 豆腐スープ 🍲 + アボカド 🥑',
+    dinner_underweight: 'サーモン 🐟 + マッシュポテト 🥔 + ほうれん草ソテー 🌿 + ナッツヨーグルト 🥜',
+    exercise_underweight: '筋力トレーニング（ダンベル/スクワット）🏋️ | 週3-4回・各40分 | 筋肉増強が目標',
+    breakfast_normal: 'オートミール 🥣 + ゆで卵 🥚 + りんご 🍎 + 全粒粉パン 🍞',
+    lunch_normal: '鶏むね肉サラダ 🥗 + 玄米 🍚 + 季節の野菜 🥬 + 味噌汁 🍵',
+    dinner_normal: '蒸し魚 🐠 + 雑穀ご飯 🌾 + 野菜炒め 🥒 + フルーツカップ 🍓',
+    exercise_normal: '有酸素＋筋力コンボ 🏊 | 週3-5回・各30-45分 | 現状維持',
+    breakfast_overweight: '無糖豆乳 🥛 + 卵白 🥚 + オートミール 🥣 + ミニトマト 🍅',
+    lunch_overweight: '鶏むね肉の茹で 🍗 + たっぷり野菜サラダ 🥗 + 玄米半膳 🍚',
+    dinner_overweight: '蒸し野菜 🥦 + 豆腐 🍲 + 少量の魚 🐟 + きゅうり 🥒',
+    exercise_overweight: '有酸素運動（ランニング/水泳/縄跳び）🏃 | 週4-5回・各40分 | 筋トレも追加',
+    breakfast_obese: '脱脂乳 🥛 + 卵白2個 🥚 + 青汁 🥬 + 全粒粉パン半分',
+    lunch_obese: '鶏むね肉/魚の茹で 🍗 + たっぷり葉物野菜 🥗 + こんにゃく麺 🍜',
+    dinner_obese: '蒸し野菜盛り合わせ 🥦 + 豆腐スープ 🍲 + 少量のエビ 🦐 + 生きゅうり 🥒',
+    exercise_obese: '低強度有酸素（ウォーキング/サイクリング/水泳）🚶 | 毎日30-60分 | 徐々に強度アップ',
+    bmi_rec_breakfast: '🌅 朝食',
+    bmi_rec_lunch: '☀️ 昼食',
+    bmi_rec_dinner: '🌙 夕食',
+    bmi_rec_exercise: '🏋️ 運動',
+  }
+};
+
+// ==================== 铃声定义 ====================
+const SOUND_DEFS = {
+  beep:   { id:'beep',   icon:'🔊' },
+  melody: { id:'melody', icon:'🎵' },
+  chime:  { id:'chime',  icon:'🎐' },
+  vibrato:{ id:'vibrato',icon:'🔔' },
+  pop:    { id:'pop',    icon:'🎶' },
+};
+
+// ==================== 状态 ====================
+let currentLang = localStorage.getItem('hkLang') || 'zh';
+let currentTheme = localStorage.getItem('hkTheme') || 'classic';
+let defaultSound = localStorage.getItem('hkDefaultSound') || 'beep';
+let alarms = JSON.parse(localStorage.getItem('hkAlarms_v2') || '[]');
+let currentRingingId = null;
+let snoozeTimer = null;
+let previewTimeout = null;
+
+// ==================== 音频引擎 ====================
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function stopAllAudio() {
+  if (audioCtx) {
+    audioCtx.close();
+    audioCtx = null;
+  }
+}
+
+// --- 各铃声实现 ---
+function playBeep(masterGain, now) {
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const g1 = audioCtx.createGain();
+  const g2 = audioCtx.createGain();
+  osc1.type = 'sine'; osc2.type = 'sine';
+  osc1.frequency.value = 880;
+  osc2.frequency.value = 1100;
+  g1.gain.setValueAtTime(0.25, now);
+  g2.gain.setValueAtTime(0.25, now);
+  osc1.connect(g1); osc2.connect(g2);
+  g1.connect(masterGain); g2.connect(masterGain);
+
+  // 交替脉冲
+  for (let i = 0; i < 90; i++) {
+    const t = now + i * 0.12;
+    const activeGain = i % 2 === 0 ? g1.gain : g2.gain;
+    const silentGain = i % 2 === 0 ? g2.gain : g1.gain;
+    activeGain.setValueAtTime(0.25, t);
+    silentGain.setValueAtTime(0, t);
+  }
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + 11); osc2.stop(now + 11);
+}
+
+function playMelody(masterGain, now) {
+  const notes = [523, 587, 659, 523, 659, 784, 659, 523]; // C-D-E-C-E-G-E-C
+  const noteLen = 0.2;
+  for (let i = 0; i < 40; i++) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    const note = notes[i % notes.length];
+    const startT = now + i * noteLen;
+    osc.frequency.setValueAtTime(note, startT);
+    g.gain.setValueAtTime(0.18, startT);
+    g.gain.exponentialRampToValueAtTime(0.001, startT + noteLen * 0.9);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(startT); osc.stop(startT + noteLen);
+  }
+}
+
+function playChime(masterGain, now) {
+  const baseNotes = [1047, 1319, 1568, 1760]; // C6-E6-G6-A6
+  for (let i = 0; i < 20; i++) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    const note = baseNotes[Math.floor(Math.random() * baseNotes.length)] + (Math.random() - 0.5) * 40;
+    const startT = now + i * 0.5 + Math.random() * 0.15;
+    osc.frequency.setValueAtTime(note, startT);
+    g.gain.setValueAtTime(0.12, startT);
+    g.gain.exponentialRampToValueAtTime(0.001, startT + 1.2 + Math.random() * 0.6);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(startT); osc.stop(startT + 2);
+  }
+}
+
+function playVibrato(masterGain, now) {
+  const osc = audioCtx.createOscillator();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  const g = audioCtx.createGain();
+
+  osc.type = 'sine';
+  lfo.type = 'sine';
+  lfo.frequency.value = 6;
+  lfoGain.gain.value = 40;
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+  osc.frequency.value = 900;
+
+  g.gain.setValueAtTime(0.22, now);
+  osc.connect(g); g.connect(masterGain);
+
+  osc.start(now); lfo.start(now);
+  osc.stop(now + 10); lfo.stop(now + 10);
+}
+
+function playPop(masterGain, now) {
+  for (let i = 0; i < 50; i++) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'square';
+    const freq = 400 + (i % 4) * 200 + Math.floor(i / 4) * 50;
+    const startT = now + i * 0.18;
+    osc.frequency.setValueAtTime(freq, startT);
+    g.gain.setValueAtTime(0.1, startT);
+    g.gain.exponentialRampToValueAtTime(0.001, startT + 0.08);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(startT); osc.stop(startT + 0.1);
+  }
+}
+
+const SOUND_PLAYERS = {
+  beep: playBeep,
+  melody: playMelody,
+  chime: playChime,
+  vibrato: playVibrato,
+  pop: playPop,
+};
+
+function playSound(soundId) {
+  initAudio();
+  const masterGain = audioCtx.createGain();
+  masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+  masterGain.connect(audioCtx.destination);
+  const player = SOUND_PLAYERS[soundId] || SOUND_PLAYERS.beep;
+  player(masterGain, audioCtx.currentTime);
+  return masterGain;
+}
+
+let currentAlarmGain = null;
+
+function startAlarmSound(soundId) {
+  initAudio();
+  if (currentAlarmGain) return;
+  currentAlarmGain = playSound(soundId);
+}
+
+function stopAlarmSound() {
+  if (currentAlarmGain) {
+    try {
+      currentAlarmGain.disconnect();
+    } catch(e) {}
+    currentAlarmGain = null;
+  }
+  // 重建 audioCtx 以彻底停止
+  if (audioCtx) {
+    audioCtx.close();
+    audioCtx = null;
+  }
+}
+
+function previewSound(soundId) {
+  initAudio();
+  if (previewTimeout) clearTimeout(previewTimeout);
+  stopAlarmSound();
+  const gain = playSound(soundId);
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  previewTimeout = setTimeout(() => {
+    try { gain.disconnect(); } catch(e) {}
+    previewTimeout = null;
+  }, 2000);
+}
+
+// ==================== i18n 函数 ====================
+function t(key) {
+  return I18N[currentLang]?.[key] || I18N.zh[key] || key;
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('hkLang', lang);
+
+  // 更新 HTML lang 属性
+  document.documentElement.lang = lang === 'ja' ? 'ja' : lang === 'en' ? 'en' : 'zh-CN';
+
+  // 更新所有 data-i18n 元素
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+
+  // 更新 title 属性
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.title = t(key);
+  });
+
+  // 更新 placeholder 属性
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.placeholder = t(key);
+  });
+
+  // 更新聊天问候语
+  refreshChatGreeting();
+
+  // 更新页面标题
+  document.title = t('title');
+
+  // 更新语言按钮状态
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+
+  // 更新设置面板中的声音选择
+  updateSoundSelects();
+  // 重绘闹钟列表（标签会变）
+  renderAlarms();
+  // 刷新排行榜（语言变）
+  renderAllLeaderboards();
+}
+
+// ==================== 主题 ====================
+let isNightMode = localStorage.getItem('hkNightMode') === 'true';
+
+function applyTheme(theme) {
+  currentTheme = theme;
+  localStorage.setItem('hkTheme', theme);
+  if (!isNightMode) {
+    document.documentElement.setAttribute('data-theme', theme === 'classic' ? '' : theme);
+  }
+  // 更新主题按钮状态
+  document.querySelectorAll('.theme-dot').forEach(d => {
+    d.classList.toggle('active', d.getAttribute('data-theme') === theme);
+  });
+}
+
+function toggleNightMode() {
+  isNightMode = !isNightMode;
+  localStorage.setItem('hkNightMode', isNightMode);
+  applyNightMode();
+}
+
+function applyNightMode() {
+  if (isNightMode) {
+    document.documentElement.setAttribute('data-theme', 'night');
+  } else {
+    document.documentElement.setAttribute('data-theme', currentTheme === 'classic' ? '' : currentTheme);
+  }
+  updateModeButtons();
+}
+
+function updateModeButtons() {
+  const icon = isNightMode ? '☀️' : '🌙';
+  const title = isNightMode ? t('mode_day') : t('mode_night');
+  document.querySelectorAll('.mode-toggle-btn').forEach(b => {
+    b.textContent = icon;
+    b.title = title;
+  });
+}
+
+// ==================== 声音选择 ====================
+function buildSoundOptions(defaultId) {
+  return Object.values(SOUND_DEFS).map(s =>
+    `<option value="${s.id}" ${s.id === defaultId ? 'selected' : ''}>${s.icon} ${t('sound_' + s.id)}</option>`
+  ).join('');
+}
+
+function updateSoundSelects() {
+  const alarmSelect = document.getElementById('alarmSoundSelect');
+  const defaultSelect = document.getElementById('defaultSoundSelect');
+  const html = buildSoundOptions(defaultSound);
+  if (alarmSelect) alarmSelect.innerHTML = html;
+  if (defaultSelect) {
+    defaultSelect.innerHTML = buildSoundOptions(defaultSound);
+    defaultSelect.value = defaultSound;
+  }
+}
+
+function previewCurrentSound() {
+  const select = document.getElementById('alarmSoundSelect');
+  previewSound(select.value);
+}
+
+// ==================== 闹钟数据 ====================
+function saveAlarms() {
+  localStorage.setItem('hkAlarms_v2', JSON.stringify(alarms));
+}
+
+function addAlarm() {
+  const hourInput = document.getElementById('alarmHour');
+  const minuteInput = document.getElementById('alarmMinute');
+  const soundSelect = document.getElementById('alarmSoundSelect');
+  let hour = parseInt(hourInput.value) || 0;
+  let minute = parseInt(minuteInput.value) || 0;
+
+  hour = Math.max(0, Math.min(23, hour));
+  minute = Math.max(0, Math.min(59, minute));
+  hourInput.value = hour;
+  minuteInput.value = minute;
+
+  const exists = alarms.some(a => a.hour === hour && a.minute === minute);
+  if (exists) {
+    shakeElement(hourInput);
+    return;
+  }
+
+  const alarm = {
+    id: Date.now(),
+    hour,
+    minute,
+    enabled: true,
+    sound: soundSelect ? soundSelect.value : defaultSound
+  };
+
+  alarms.push(alarm);
+  saveAlarms();
+  renderAlarms();
+
+  const btn = document.querySelector('.btn-add');
+  const orig = btn.textContent;
+  btn.textContent = '✓';
+  setTimeout(() => { btn.textContent = orig; }, 600);
+}
+
+function toggleAlarm(id) {
+  const alarm = alarms.find(a => a.id === id);
+  if (alarm) {
+    alarm.enabled = !alarm.enabled;
+    saveAlarms();
+    renderAlarms();
+  }
+}
+
+function deleteAlarm(id) {
+  if (currentRingingId === id) stopAlarm();
+  alarms = alarms.filter(a => a.id !== id);
+  saveAlarms();
+  renderAlarms();
+}
+
+function getAlarmLabel(hour) {
+  if (hour < 6) return t('alarm_midnight');
+  if (hour < 9) return t('alarm_early');
+  if (hour < 12) return t('alarm_morning');
+  if (hour < 14) return t('alarm_noon');
+  if (hour < 18) return t('alarm_afternoon');
+  if (hour < 22) return t('alarm_evening');
+  return t('alarm_night');
+}
+
+function renderAlarms() {
+  const list = document.getElementById('alarmList');
+  if (alarms.length === 0) {
+    list.innerHTML = `<li class="no-alarm">${t('no_alarms')}</li>`;
+    return;
+  }
+
+  alarms.sort((a, b) => a.hour * 60 + a.minute - (b.hour * 60 + b.minute));
+
+  list.innerHTML = alarms.map(alarm => {
+    const h = String(alarm.hour).padStart(2, '0');
+    const m = String(alarm.minute).padStart(2, '0');
+    const isRinging = currentRingingId === alarm.id;
+    const sd = SOUND_DEFS[alarm.sound] || SOUND_DEFS.beep;
+    const label = getAlarmLabel(alarm.hour);
+    return `
+      <li class="alarm-item ${isRinging ? 'ringing' : ''}" id="alarm-${alarm.id}">
+        <div>
+          <div class="alarm-info">
+            <span class="alarm-time-text">${h}:${m}</span>
+            <span class="alarm-sound-icon" title="${t('sound_' + (alarm.sound || 'beep'))}">${sd.icon}</span>
+          </div>
+          <div class="alarm-label">${label}</div>
+        </div>
+        <div class="alarm-actions">
+          <label class="toggle" title="${alarm.enabled ? t('enabled') : t('disabled')}">
+            <input type="checkbox" ${alarm.enabled ? 'checked' : ''} onchange="toggleAlarm(${alarm.id})">
+            <span class="toggle-slider"></span>
+          </label>
+          <button class="btn-delete" onclick="deleteAlarm(${alarm.id})" title="${t('delete_btn')}">🗑️</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+// ==================== 闹钟检测 ====================
+function checkAlarms() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  if (s !== 0) return;
+  const key = `${h}:${m}`;
+  if (checkAlarms._lastCheck === key) return;
+  checkAlarms._lastCheck = key;
+  if (currentRingingId !== null) return;
+
+  for (const alarm of alarms) {
+    if (alarm.enabled && alarm.hour === h && alarm.minute === m) {
+      triggerAlarm(alarm);
+      break;
+    }
+  }
+}
+
+function triggerAlarm(alarm) {
+  currentRingingId = alarm.id;
+  startAlarmSound(alarm.sound || 'beep');
+
+  const h = String(alarm.hour).padStart(2, '0');
+  const m = String(alarm.minute).padStart(2, '0');
+  document.getElementById('ringTime').textContent = `${h}:${m}`;
+  document.getElementById('ringOverlay').classList.add('active');
+  renderAlarms();
+
+  if (triggerAlarm._autoStop) clearTimeout(triggerAlarm._autoStop);
+  triggerAlarm._autoStop = setTimeout(() => {
+    if (currentRingingId === alarm.id) stopAlarm();
+  }, 5 * 60 * 1000);
+}
+
+function stopAlarm() {
+  stopAlarmSound();
+  currentRingingId = null;
+  if (snoozeTimer) { clearTimeout(snoozeTimer); snoozeTimer = null; }
+  if (triggerAlarm._autoStop) { clearTimeout(triggerAlarm._autoStop); }
+  document.getElementById('ringOverlay').classList.remove('active');
+  renderAlarms();
+}
+
+function snoozeAlarm() {
+  stopAlarmSound();
+  document.getElementById('ringOverlay').classList.remove('active');
+
+  const alarm = alarms.find(a => a.id === currentRingingId);
+  if (!alarm) return;
+
+  if (snoozeTimer) clearTimeout(snoozeTimer);
+  snoozeTimer = setTimeout(() => {
+    if (currentRingingId === alarm.id) {
+      const now = new Date();
+      alarm.hour = now.getHours();
+      alarm.minute = now.getMinutes();
+      startAlarmSound(alarm.sound || 'beep');
+      const h = String(alarm.hour).padStart(2, '0');
+      const m = String(alarm.minute).padStart(2, '0');
+      document.getElementById('ringTime').textContent = `${h}:${m}`;
+      document.getElementById('ringOverlay').classList.add('active');
+      renderAlarms();
+    }
+  }, 5 * 60 * 1000);
+
+  renderAlarms();
+}
+
+// ==================== BMI 计算器 ====================
+function getBMILevel(bmi) {
+  if (bmi < 18.5) return 'underweight';
+  if (bmi < 25) return 'normal';
+  if (bmi < 30) return 'overweight';
+  return 'obese';
+}
+
+function calculateBMI() {
+  const heightEl = document.getElementById('bmiHeight');
+  const weightEl = document.getElementById('bmiWeight');
+  const height = parseFloat(heightEl.value) / 100; // cm -> m
+  const weight = parseFloat(weightEl.value);
+
+  if (!height || !weight || height <= 0 || weight <= 0) {
+    shakeElement(heightEl);
+    return;
+  }
+
+  const bmi = weight / (height * height);
+  const bmiRounded = bmi.toFixed(1);
+  const level = getBMILevel(bmi);
+
+  // 更新 BMI 圆形指示器
+  const circle = document.getElementById('bmiCircle');
+  circle.className = 'bmi-result-circle bmi-level-' + level;
+  document.getElementById('bmiNumber').textContent = bmiRounded;
+  document.getElementById('bmiLevel').textContent = t('bmi_level_' + level);
+
+  // 简短建议
+  document.getElementById('bmiAdviceShort').innerHTML = '💡 ' + t('bmi_advice_' + level);
+
+  // 三餐+运动推荐
+  const recDiv = document.getElementById('bmiRecommendations');
+  const breakfast = t('breakfast_' + level);
+  const lunch = t('lunch_' + level);
+  const dinner = t('dinner_' + level);
+  const exercise = t('exercise_' + level);
+
+  recDiv.innerHTML = `
+    <div class="bmi-rec-card">
+      <div class="rec-title"><span class="rec-icon">🌅</span> ${t('bmi_rec_breakfast')}</div>
+      <div class="rec-content"><span class="food-item">${breakfast}</span></div>
+    </div>
+    <div class="bmi-rec-card">
+      <div class="rec-title"><span class="rec-icon">☀️</span> ${t('bmi_rec_lunch')}</div>
+      <div class="rec-content"><span class="food-item">${lunch}</span></div>
+    </div>
+    <div class="bmi-rec-card">
+      <div class="rec-title"><span class="rec-icon">🌙</span> ${t('bmi_rec_dinner')}</div>
+      <div class="rec-content"><span class="food-item">${dinner}</span></div>
+    </div>
+    <div class="bmi-rec-card">
+      <div class="rec-title"><span class="rec-icon">🏋️</span> ${t('bmi_rec_exercise')}</div>
+      <div class="rec-content"><div class="exercise-item">${exercise.replace(/\|/g, '</div><div class="exercise-item">')}</div></div>
+    </div>
+  `;
+
+  // 展示结果
+  document.getElementById('bmiResultArea').classList.add('show');
+
+  // 保存
+  localStorage.setItem('hkBMI', JSON.stringify({ height: heightEl.value, weight: weightEl.value, bmi: bmiRounded, level }));
+}
+
+function restoreBMI() {
+  const saved = JSON.parse(localStorage.getItem('hkBMI') || 'null');
+  if (saved) {
+    document.getElementById('bmiHeight').value = saved.height;
+    document.getElementById('bmiWeight').value = saved.weight;
+    calculateBMI();
+  }
+}
+
+// ==================== 时钟更新 ====================
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+
+  document.getElementById('currentTime').textContent = `${h}:${m}:${s}`;
+
+  const weekMap = {
+    zh: ['日','一','二','三','四','五','六'],
+    en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    ja: ['日','月','火','水','木','金','土'],
+  };
+  const wd = weekMap[currentLang] || weekMap.zh;
+  const y = now.getFullYear();
+  const M = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const w = wd[now.getDay()];
+
+  if (currentLang === 'en') {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('currentDate').textContent = `${wd[now.getDay()]}, ${months[now.getMonth()]} ${d}, ${y}`;
+  } else if (currentLang === 'ja') {
+    document.getElementById('currentDate').textContent = `${y}年${M}月${d}日 (${w})`;
+  } else {
+    document.getElementById('currentDate').textContent = `${y}年${M}月${d}日 星期${w}`;
+  }
+
+  checkAlarms();
+}
+
+// ==================== 辅助 ====================
+function shakeElement(el) {
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'ringShake 0.3s ease-in-out';
+  setTimeout(() => { el.style.animation = ''; }, 300);
+}
+
+function createFloatingHearts() {
+  const container = document.getElementById('heartsContainer');
+  const icons = ['💕','💖','💗','💝','🎀','🌸','✨','💫','🩷','🪽'];
+  for (let i = 0; i < 18; i++) {
+    const span = document.createElement('span');
+    span.className = 'floating-heart';
+    span.textContent = icons[Math.floor(Math.random() * icons.length)];
+    span.style.left = Math.random() * 94 + '%';
+    span.style.animationDelay = Math.random() * 7 + 's';
+    span.style.animationDuration = (5.5 + Math.random() * 8) + 's';
+    span.style.fontSize = (16 + Math.random() * 22) + 'px';
+    container.appendChild(span);
+  }
+}
+
+// ==================== 聊天逻辑 ====================
+function openChat() {
+  document.getElementById('chatOverlay').classList.add('active');
+  document.getElementById('chatInput').focus();
+}
+
+function closeChat() {
+  document.getElementById('chatOverlay').classList.remove('active');
+}
+
+// 智能回复词典 —— 按主题匹配关键词
+function getSmartReply(userText) {
+  const text = userText.toLowerCase();
+
+  // 问候类
+  if (/^(你好|hi|hello|嗨|hey|こんにちは|おはよう|こんばんは)$/i.test(text.trim())) {
+    const replies = [
+      '嗨～你好呀！今天过得怎么样？🌸',
+      'Hi! Nice to meet you～💖',
+      'こんにちは！今日はいい日だね～🎀',
+      '你好呀！有什么我可以帮你的吗？😊',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 你是谁 / 自我介绍
+  if (/你是谁|你叫什么|who are you|あなたは誰|你是什么/.test(text)) {
+    const replies = [
+      '我是 Hello Kitty 呀～来自伦敦的可爱小猫！不对，Sanrio说我是小女孩…🎀',
+      '我是 Kitty White！你叫我 Kitty 就好～我最喜欢苹果派啦！🍎',
+      '我是大家的开心果 Hello Kitty！♡ 喜欢交朋友，喜欢粉红色～',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 早饭 / 吃早饭 / 吃饭
+  if (/早饭|早餐|吃饭|吃了|breakfast|ご飯|朝ごはん|eat/.test(text)) {
+    const replies = [
+      '我刚刚吃了苹果派和草莓蛋糕～你呢？🍰',
+      'Kitty 最喜欢妈妈做的苹果派了！要不要也来一块？🥧',
+      '吃饱了才有力气开始新的一天呀！加油哦～💪',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 起床 / 睡觉 / 醒
+  if (/起床|睡|醒|wake|sleep|起き|寝/.test(text)) {
+    const replies = [
+      '该起床啦！闹钟都响了很久了哦～⏰',
+      '早睡早起身体好！不过周末可以赖床一下下啦 😴',
+      '快点起来！太阳晒到屁股啦～🌞',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 可爱 / 漂亮 / cute / かわいい
+  if (/可爱|漂亮|好看|好美|cute|pretty|かわいい|きれい|素敵/.test(text)) {
+    const replies = [
+      '谢谢你！你也很可爱呀～💕',
+      '嘿嘿，被夸了好开心！你嘴巴真甜～🍬',
+      'ありがとう！你也超级棒的！✨',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 喜欢 / love / 好き
+  if (/喜欢|爱|love|like|好き|大好き/.test(text)) {
+    const replies = [
+      '我也喜欢你呀～💖 要做一辈子的好朋友哦！',
+      'Love you too! 给你一个大大的拥抱～🫂',
+      '嘿嘿好害羞～不过我很开心！♡',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 运动 / 健身 / exercise / workout / BMI
+  if (/运动|健身|锻炼|跑步|减肥|bmi|exercise|sport|workout|ダイエット|運動/.test(text)) {
+    const replies = [
+      '运动很重要哦！我很喜欢跳绳和跳舞～💃',
+      '坚持运动，健康生活！用我们的BMI计算器算一下吧～',
+      '一起跑步吧！每天30分钟～🏃‍♀️',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 闹钟 / 时间 / alarm / clock
+  if (/闹钟|时间|几点|alarm|clock|time|アラーム|時間/.test(text)) {
+    const replies = [
+      '你有设置闹钟吗？别忘记设好明天的起床闹钟哦～⏰',
+      '时间过得真快呀！要珍惜每一天～',
+      '我是闹钟小助手！需要帮你设定什么时间的闹钟呢？',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 天气
+  if (/天气|天气好|下雨|太阳|weather|天気|晴れ|雨/.test(text)) {
+    const replies = [
+      '今天天气应该不错哦～出去走走吧！☀️',
+      '不管晴天雨天，都要保持好心情！🌈',
+      '天气好的时候我最喜欢去公园野餐了～🧺',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 心情 / 开心 / 难过 / 无聊
+  if (/开心|高兴|happy|うれしい|难过|伤心|sad|悲しい|无聊|boring|つまらない|累|tired|疲れ/.test(text)) {
+    if (/开心|高兴|happy|うれしい/.test(text)) {
+      return '看到你开心我也好开心呀！一起保持好心情吧～🎉😆';
+    }
+    if (/难过|伤心|sad|悲しい/.test(text)) {
+      return '别难过啦～来抱一个！🫂 给你一颗糖吃 🍬 一切都会变好的！';
+    }
+    if (/无聊|boring|つまらない/.test(text)) {
+      return '无聊的话……来和我聊天呀！或者去运动一下，吃点好吃的！🎮🍰';
+    }
+    if (/累|tired|疲れ/.test(text)) {
+      return '辛苦啦！好好休息一下，给自己泡杯茶吧～☕💤';
+    }
+    return '心情要一直棒棒的才行哦！来听首歌放松吧～🎵';
+  }
+
+  // 谢谢 / 感谢 / thank / ありがとう
+  if (/谢谢|感谢|thank|ありがとう|thanks/.test(text)) {
+    const replies = [
+      '不客气！这是我应该做的～😊💕',
+      'You\'re welcome! 随时找我聊天哦～',
+      '不用谢啦～我们是好朋友嘛！♡',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 再见 / 拜拜 / bye / バイバイ
+  if (/再见|拜拜|bye|バイバイ|さようなら|じゃあね/.test(text)) {
+    const replies = [
+      '拜拜～下次再来找我聊天哦！👋💕',
+      'Bye bye! Have a lovely day! 🌸✨',
+      'じゃあね！また遊びに来てね～🎀',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 名字中包含"笑笑"
+  if (/笑笑/.test(text)) {
+    const replies = [
+      '笑笑最好啦！飞飞最爱笑笑了～💝',
+      '笑笑今天也要开开心心的哦！😊🎀',
+      '笑笑是最可爱的人！不接受反驳～💖',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 飞飞
+  if (/飞飞/.test(text)) {
+    const replies = [
+      '飞飞是个超好的人呢！他专门为你做了这个闹钟哦～💝',
+      '飞飞一定很爱笑笑！要不然怎么会做这么可爱的闹钟呢～🎀',
+      '飞飞让我跟你说，每天都要开心幸福！😊✨',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // Hello Kitty 相关
+  if (/hello kitty|kitty|ハローキティ|キティ|凯蒂|猫/.test(text)) {
+    const replies = [
+      '没错！我就是人见人爱的 Hello Kitty 啦～🎀',
+      'Hello Kitty 已经陪伴大家50年了呢！时间过得好快～',
+      '你喜欢 Hello Kitty 吗？我好喜欢交新朋友！♡',
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // 默认回复 —— 自然多样
+  const fallbackReplies = [
+    '嗯嗯～你说的好有道理！😊',
+    '哈哈，真的吗？好有趣呀～✨',
+    '哎呀，这个问题我得好好想想呢…🤔💭',
+    '你说得对！我完全同意～💕',
+    '有意思！再多跟我聊聊吧～🎀',
+    '哦？展开说说？我很好奇耶～👂',
+    '嘻嘻，你真是个有趣的人！😆',
+    '这个嘛…让 Kitty 好好想一想…🧐',
+    '哇！第一次有人这么跟我说呢～🌟',
+    '嗯…虽然我不太懂，但你好像说得对！🤗',
+    '真的呀？好神奇～继续跟我讲嘛！💬',
+    '嘻嘻～我就喜欢跟你聊天！♡',
+  ];
+  return fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // 添加用户消息
+  appendChatMsg('user', t('chat_you'), text);
+  input.value = '';
+
+  // 获取智能回复
+  const reply = getSmartReply(text);
+
+  // 模拟打字延迟后回复
+  const msgs = document.getElementById('chatMessages');
+  const typingId = 'typing-' + Date.now();
+  const typingEl = document.createElement('div');
+  typingEl.className = 'chat-msg kitty';
+  typingEl.id = typingId;
+  typingEl.innerHTML = '<div class="msg-sender">🎀 ' + t('chat_kitty_name') + '</div>…';
+  msgs.appendChild(typingEl);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(() => {
+    const el = document.getElementById(typingId);
+    if (el) el.remove();
+    appendChatMsg('kitty', '🎀 ' + t('chat_kitty_name'), reply);
+  }, 600 + Math.random() * 700);
+}
+
+function appendChatMsg(type, sender, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + type;
+  div.innerHTML = '<div class="msg-sender">' + sender + '</div>' + text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function refreshChatGreeting() {
+  const msgs = document.getElementById('chatMessages');
+  // 只更新第一条kitty消息
+  const firstMsg = msgs.querySelector('.chat-msg.kitty');
+  if (firstMsg) {
+    const sender = firstMsg.querySelector('.msg-sender');
+    if (sender) sender.textContent = '🎀 ' + t('chat_kitty_name');
+    const textNode = sender ? sender.nextSibling : null;
+    if (textNode) textNode.textContent = t('chat_greeting');
+  }
+}
+
+// ==================== 事件绑定 ====================
+function bindEvents() {
+  // 语言切换
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.getAttribute('data-lang');
+      if (lang) applyLanguage(lang);
+    });
+  });
+
+  // 设置面板
+  document.getElementById('settingsBtn').addEventListener('click', () => {
+    document.getElementById('settingsPanel').classList.toggle('open');
+  });
+
+  // 日/夜模式切换
+  document.querySelectorAll('.mode-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', toggleNightMode);
+  });
+
+  // 主题切换
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const theme = dot.getAttribute('data-theme');
+      if (theme) applyTheme(theme);
+    });
+  });
+
+  // 默认铃声变更
+  document.getElementById('defaultSoundSelect').addEventListener('change', (e) => {
+    defaultSound = e.target.value;
+    localStorage.setItem('hkDefaultSound', defaultSound);
+    updateSoundSelects();
+  });
+
+  // 键盘快捷键
+  document.addEventListener('keydown', (e) => {
+    // 贪吃蛇方向键（仅在游戏运行中）
+    if (snakeRunning && document.getElementById('gameOverlay').classList.contains('active')) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); snakeSetDir(0, -1); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); snakeSetDir(0, 1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); snakeSetDir(-1, 0); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); snakeSetDir(1, 0); return; }
+      if (e.key === ' ') { e.preventDefault(); snakePauseToggle(); updateSnakePauseBtnText(); return; }
+    }
+
+    // 俄罗斯方块方向键
+    if (tetrisRunning && document.getElementById('tetrisOverlay').classList.contains('active')) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); tetrisRotate(); tetrisDraw(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); tetrisDrop(); tetrisDraw(); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); tetrisMove(-1); tetrisDraw(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); tetrisMove(1); tetrisDraw(); return; }
+      if (e.key === ' ') { e.preventDefault(); tetrisHardDrop(); tetrisDraw(); return; }
+    }
+
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.closest('.time-input-group, .alarm-setter')) {
+      e.preventDefault();
+      addAlarm();
+    }
+    if (e.key === 'Enter' && document.activeElement === document.getElementById('chatInput')) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+    if (e.key === 'Escape') {
+      if (document.getElementById('ringOverlay').classList.contains('active')) {
+        stopAlarm();
+      } else if (document.getElementById('chatOverlay').classList.contains('active')) {
+        closeChat();
+      } else if (document.getElementById('gameOverlay').classList.contains('active')) {
+        closeGame();
+      } else if (document.getElementById('match3Overlay').classList.contains('active')) {
+        closeMatch3();
+      } else if (document.getElementById('tetrisOverlay').classList.contains('active')) {
+        closeTetris();
+      }
+    }
+  });
+
+  // 聊天：FAB按钮
+  document.getElementById('chatFab').addEventListener('click', openChat);
+
+  // 聊天：关闭按钮
+  document.getElementById('chatCloseBtn').addEventListener('click', closeChat);
+
+  // 聊天：点击遮罩关闭
+  document.getElementById('chatOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeChat();
+  });
+
+  // 聊天：发送按钮
+  document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+
+  // 贪吃蛇：FAB按钮
+  document.getElementById('gameFab').addEventListener('click', openGame);
+
+  // 贪吃蛇：关闭
+  document.getElementById('gameCloseBtn').addEventListener('click', closeGame);
+
+  // 贪吃蛇：遮罩关闭
+  document.getElementById('gameOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeGame();
+  });
+
+  // 贪吃蛇：开始/暂停/重置
+  document.getElementById('snakeStartBtn').addEventListener('click', snakeStart);
+  document.getElementById('snakePauseBtn').addEventListener('click', snakePauseToggle);
+  document.getElementById('snakeResetBtn').addEventListener('click', () => { snakeStop(); snakeReset(); snakeDraw(); });
+  document.getElementById('snakeEndBtn').addEventListener('click', snakeEndAndSave);
+
+  // 贪吃蛇：方向键盘（手机）
+  document.querySelectorAll('.dpad-btn').forEach(btn => {
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); handleDpad(btn); });
+    btn.addEventListener('mousedown', () => handleDpad(btn));
+  });
+
+  function handleDpad(btn) {
+    const dir = btn.getAttribute('data-dir');
+    if (dir === 'up') snakeSetDir(0, -1);
+    else if (dir === 'down') snakeSetDir(0, 1);
+    else if (dir === 'left') snakeSetDir(-1, 0);
+    else if (dir === 'right') snakeSetDir(1, 0);
+  }
+
+  // 消消乐：FAB按钮
+  document.getElementById('match3Fab').addEventListener('click', openMatch3);
+
+  // 消消乐：关闭
+  document.getElementById('match3CloseBtn').addEventListener('click', closeMatch3);
+
+  // 消消乐：遮罩关闭
+  document.getElementById('match3Overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeMatch3();
+  });
+
+  // 消消乐：开始/重置
+  document.getElementById('match3StartBtn').addEventListener('click', match3Start);
+  document.getElementById('match3ResetBtn').addEventListener('click', () => { match3Reset(); match3Running = true; });
+  document.getElementById('match3EndBtn').addEventListener('click', () => { match3Running = false; if (match3Score > 0) saveMatch3Score(match3Score); match3Score = 0; document.getElementById('match3Score').textContent = '0'; });
+
+  // 消消乐：canvas点击（支持触屏）
+  document.getElementById('match3Canvas').addEventListener('click', match3HandleClick);
+  document.getElementById('match3Canvas').addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    match3HandleClick(e);
+  });
+
+  // 俄罗斯方块：FAB
+  document.getElementById('tetrisFab').addEventListener('click', openTetris);
+  // 俄罗斯方块：关闭
+  document.getElementById('tetrisCloseBtn').addEventListener('click', closeTetris);
+  document.getElementById('tetrisOverlay').addEventListener('click', function(e) { if (e.target === this) closeTetris(); });
+  // 俄罗斯方块：控制按钮
+  document.getElementById('tetrisStartBtn').addEventListener('click', tetrisStart);
+  document.getElementById('tetrisPauseBtn').addEventListener('click', tetrisPauseToggle);
+  document.getElementById('tetrisResetBtn').addEventListener('click', () => { tetrisRunning=false; clearInterval(tetrisTimer); tetrisStart(); });
+  document.getElementById('tetrisEndBtn').addEventListener('click', tetrisEnd);
+  // 俄罗斯方块：手机方向键
+  document.getElementById('tetrisRotate').addEventListener('touchstart', e => { e.preventDefault(); tetrisRotate(); tetrisDraw(); });
+  document.getElementById('tetrisLeft').addEventListener('touchstart', e => { e.preventDefault(); tetrisMove(-1); tetrisDraw(); });
+  document.getElementById('tetrisRight').addEventListener('touchstart', e => { e.preventDefault(); tetrisMove(1); tetrisDraw(); });
+  document.getElementById('tetrisDrop').addEventListener('touchstart', e => { e.preventDefault(); tetrisHardDrop(); tetrisDraw(); });
+  // Also support mouse for dev
+  document.getElementById('tetrisRotate').addEventListener('mousedown', () => { tetrisRotate(); tetrisDraw(); });
+  document.getElementById('tetrisLeft').addEventListener('mousedown', () => { tetrisMove(-1); tetrisDraw(); });
+  document.getElementById('tetrisRight').addEventListener('mousedown', () => { tetrisMove(1); tetrisDraw(); });
+  document.getElementById('tetrisDrop').addEventListener('mousedown', () => { tetrisHardDrop(); tetrisDraw(); });
+
+  // 响铃弹窗背景点击
+  document.getElementById('ringOverlay').addEventListener('click', function(e) {
+    if (e.target === this) { /* 不自动关闭 */ }
+  });
+}
+
+// ==================== 英语单词学习 ====================
+const CET6_WORDS = [
+  {en:"abandon",cn:"v. 放弃；抛弃"},
+  {en:"abstract",cn:"adj. 抽象的 n. 摘要"},
+  {en:"abuse",cn:"v./n. 滥用；虐待"},
+  {en:"academic",cn:"adj. 学术的；学院的"},
+  {en:"accelerate",cn:"v. 加速；促进"},
+  {en:"accommodate",cn:"v. 容纳；适应；提供住宿"},
+  {en:"accompany",cn:"v. 陪伴；伴随；伴奏"},
+  {en:"accomplish",cn:"v. 完成；实现；达到"},
+  {en:"accumulate",cn:"v. 积累；积聚"},
+  {en:"accurate",cn:"adj. 准确的；精确的"},
+  {en:"acknowledge",cn:"v. 承认；确认；感谢"},
+  {en:"acquire",cn:"v. 获得；习得；收购"},
+  {en:"adapt",cn:"v. 适应；改编；调整"},
+  {en:"adequate",cn:"adj. 足够的；适当的"},
+  {en:"adjust",cn:"v. 调整；适应；校准"},
+  {en:"adolescent",cn:"n. 青少年 adj. 青春期的"},
+  {en:"adverse",cn:"adj. 不利的；相反的；敌对的"},
+  {en:"affordable",cn:"adj. 负担得起的"},
+  {en:"aggressive",cn:"adj. 侵略的；好斗的；有进取心的"},
+  {en:"allocate",cn:"v. 分配；拨出"},
+  {en:"alternative",cn:"n. 替代品 adj. 可替代的"},
+  {en:"ambiguous",cn:"adj. 模棱两可的；含糊的"},
+  {en:"ambitious",cn:"adj. 有雄心的；野心勃勃的"},
+  {en:"anonymous",cn:"adj. 匿名的；无名的"},
+  {en:"anticipate",cn:"v. 预期；期望；抢先"},
+  {en:"apparent",cn:"adj. 明显的；表面上的"},
+  {en:"appetite",cn:"n. 食欲；胃口；欲望"},
+  {en:"appliance",cn:"n. 电器；器具；装置"},
+  {en:"approach",cn:"v./n. 接近；方法；途径"},
+  {en:"appropriate",cn:"adj. 适当的 v. 占用；拨款"},
+  {en:"approximate",cn:"adj. 大约的 v. 接近；近似"},
+  {en:"arrogant",cn:"adj. 傲慢的；自大的"},
+  {en:"artificial",cn:"adj. 人造的；虚伪的；人工的"},
+  {en:"assemble",cn:"v. 组装；集合；聚集"},
+  {en:"assess",cn:"v. 评估；评定；估价"},
+  {en:"assign",cn:"v. 分配；指派；指定"},
+  {en:"associate",cn:"v. 联想；联系 n. 伙伴 adj. 副的"},
+  {en:"assume",cn:"v. 假设；承担；呈现"},
+  {en:"atmosphere",cn:"n. 气氛；大气层；氛围"},
+  {en:"attribute",cn:"v. 归因于 n. 属性；特质"},
+  {en:"authentic",cn:"adj. 真实的；可靠的；正宗的"},
+  {en:"authority",cn:"n. 权威；当局；权力"},
+  {en:"automate",cn:"v. 使自动化"},
+  {en:"autonomous",cn:"adj. 自治的；自主的"},
+  {en:"bankrupt",cn:"adj. 破产的 v. 使破产"},
+  {en:"barrier",cn:"n. 障碍；屏障；壁垒"},
+  {en:"benevolent",cn:"adj. 仁慈的；慈善的"},
+  {en:"bias",cn:"n. 偏见；偏爱 v. 使有偏见"},
+  {en:"biography",cn:"n. 传记；生平"},
+  {en:"bizarre",cn:"adj. 奇异的；怪诞的"},
+  {en:"boundary",cn:"n. 边界；界限；分界线"},
+  {en:"boycott",cn:"v./n. 抵制；联合抵制"},
+  {en:"budget",cn:"n. 预算 v. 做预算 adj. 低廉的"},
+  {en:"bureaucracy",cn:"n. 官僚机构；官僚主义"},
+  {en:"calculate",cn:"v. 计算；估计；打算"},
+  {en:"campaign",cn:"n. 运动；战役 v. 参加运动"},
+  {en:"capacity",cn:"n. 容量；能力；身份"},
+  {en:"capture",cn:"v. 捕获；俘获；夺取 n. 捕获"},
+  {en:"catastrophe",cn:"n. 灾难；大祸；惨败"},
+  {en:"category",cn:"n. 类别；种类；范畴"},
+  {en:"censor",cn:"v. 审查；检查 n. 审查员"},
+  {en:"chronic",cn:"adj. 慢性的；长期的"},
+  {en:"circulation",cn:"n. 循环；流通；发行量"},
+  {en:"cognitive",cn:"adj. 认知的；认识的"},
+  {en:"coincide",cn:"v. 同时发生；巧合；一致"},
+  {en:"collapse",cn:"v./n. 倒塌；崩溃；暴跌"},
+  {en:"collision",cn:"n. 碰撞；冲突；撞击"},
+  {en:"commence",cn:"v. 开始；着手"},
+  {en:"commitment",cn:"n. 承诺；投入；义务"},
+  {en:"commodity",cn:"n. 商品；日用品"},
+  {en:"compel",cn:"v. 强迫；迫使；驱使"},
+  {en:"compensate",cn:"v. 补偿；赔偿；弥补"},
+  {en:"competent",cn:"adj. 有能力的；胜任的"},
+  {en:"compile",cn:"v. 编译；汇编；编纂"},
+  {en:"complement",cn:"v. 补充 n. 补语；补充物"},
+  {en:"complicate",cn:"v. 使复杂化 adj. 复杂的"},
+  {en:"component",cn:"n. 组成部分；部件 adj. 组成的"},
+  {en:"comprehensive",cn:"adj. 全面的；综合的；理解的"},
+  {en:"compromise",cn:"v./n. 妥协；折中；让步"},
+  {en:"conceive",cn:"v. 构想；怀孕；设想"},
+  {en:"concentrate",cn:"v. 集中；浓缩；全神贯注"},
+  {en:"concept",cn:"n. 概念；观念；思想"},
+  {en:"concrete",cn:"n. 混凝土 adj. 具体的；实在的"},
+  {en:"confer",cn:"v. 授予；商议；赋予"},
+  {en:"confidential",cn:"adj. 机密的；保密的；亲信的"},
+  {en:"confirm",cn:"v. 确认；证实；批准"},
+  {en:"conflict",cn:"n. 冲突；矛盾 v. 抵触；冲突"},
+  {en:"conform",cn:"v. 遵守；符合；一致"},
+  {en:"conscience",cn:"n. 良心；良知；道德心"},
+  {en:"conscious",cn:"adj. 有意识的；清醒的；刻意的"},
+  {en:"consequence",cn:"n. 后果；结果；重要性"},
+  {en:"conservative",cn:"adj. 保守的 n. 保守派"},
+  {en:"consistent",cn:"adj. 一致的；始终如一的"},
+  {en:"consolidate",cn:"v. 巩固；合并；加强"},
+  {en:"conspicuous",cn:"adj. 显眼的；引人注目的"},
+  {en:"contaminate",cn:"v. 污染；弄脏；玷污"},
+  {en:"contemporary",cn:"adj. 当代的；同时代的 n. 同代人"},
+  {en:"contradict",cn:"v. 矛盾；反驳；抵触"},
+  {en:"controversy",cn:"n. 争议；争论；辩论"},
+  {en:"conventional",cn:"adj. 常规的；传统的；惯例的"},
+  {en:"convert",cn:"v. 转换；转变；皈依 n. 皈依者"},
+  {en:"coordinate",cn:"v. 协调 n. 坐标 adj. 同等的"},
+  {en:"corporation",cn:"n. 公司；企业；法人"},
+  {en:"correlate",cn:"v. 相关联；使相互关联"},
+  {en:"corrupt",cn:"v. 腐败 adj. 腐败的；贪污的"},
+  {en:"counsel",cn:"v./n. 劝告；建议；律师"},
+  {en:"criterion",cn:"n. 标准；准则；尺度"},
+  {en:"crucial",cn:"adj. 关键的；至关重要的"},
+  {en:"cumulative",cn:"adj. 累积的；渐增的"},
+  {en:"curriculum",cn:"n. 课程；全部课程"},
+  {en:"cynical",cn:"adj. 愤世嫉俗的；冷嘲的"},
+  {en:"debate",cn:"n./v. 辩论；争论；讨论"},
+  {en:"decline",cn:"v./n. 下降；衰退；婉拒"},
+  {en:"dedicate",cn:"v. 奉献；致力于；题献"},
+  {en:"deficit",cn:"n. 赤字；不足；亏损"},
+  {en:"democracy",cn:"n. 民主；民主制度"},
+  {en:"demonstrate",cn:"v. 展示；证明；示威"},
+  {en:"depict",cn:"v. 描绘；描述；刻画"},
+  {en:"deprive",cn:"v. 剥夺；使丧失；免去"},
+  {en:"descend",cn:"v. 下降；降临；遗传"},
+  {en:"deteriorate",cn:"v. 恶化；退化；变坏"},
+  {en:"devote",cn:"v. 致力于；奉献；专心于"},
+  {en:"diagnose",cn:"v. 诊断；判断；分析"},
+  {en:"dilemma",cn:"n. 困境；进退两难"},
+  {en:"diminish",cn:"v. 减少；缩小；减弱"},
+  {en:"diplomat",cn:"n. 外交官；外交家"},
+  {en:"disclose",cn:"v. 揭露；公开；透露"},
+  {en:"discriminate",cn:"v. 歧视；区分；辨别"},
+  {en:"dismiss",cn:"v. 解雇；解散；不予理会"},
+  {en:"displace",cn:"v. 取代；置换；使流离失所"},
+  {en:"dispose",cn:"v. 处理；处置；安排"},
+  {en:"dispute",cn:"n./v. 争端；争论；纠纷"},
+  {en:"dissolve",cn:"v. 溶解；解散；解除"},
+  {en:"distinct",cn:"adj. 明显的；独特的；不同的"},
+  {en:"distort",cn:"v. 扭曲；歪曲；变形"},
+  {en:"distribute",cn:"v. 分配；分发；散布"},
+  {en:"diverse",cn:"adj. 多样的；不同的；多元的"},
+  {en:"doctrine",cn:"n. 教义；学说；主义"},
+  {en:"domain",cn:"n. 领域；域名；范围"},
+  {en:"domestic",cn:"adj. 国内的；家庭的；驯养的"},
+  {en:"dominate",cn:"v. 支配；主导；控制"},
+  {en:"draft",cn:"n. 草稿；草案 v. 起草；征兵"},
+  {en:"drought",cn:"n. 干旱；旱灾"},
+  {en:"duplicate",cn:"v. 复制 adj. 副本的 n. 副本"},
+  {en:"durable",cn:"adj. 耐用的；持久的"},
+  {en:"dynamic",cn:"adj. 动态的；有活力的 n. 动力"},
+  {en:"ecology",cn:"n. 生态；生态学"},
+  {en:"edition",cn:"n. 版本；版次；一期"},
+  {en:"elaborate",cn:"adj. 精心的 v. 详细阐述"},
+  {en:"elegant",cn:"adj. 优雅的；精美的；高雅的"},
+  {en:"eliminate",cn:"v. 消除；淘汰；排除"},
+  {en:"elite",cn:"n. 精英；上层人士 adj. 精英的"},
+  {en:"embark",cn:"v. 上船；着手；从事"},
+  {en:"embed",cn:"v. 嵌入；植入；深留"},
+  {en:"embrace",cn:"v. 拥抱；包含；欣然接受"},
+  {en:"emerge",cn:"v. 出现；浮现；显露"},
+  {en:"emission",cn:"n. 排放；散发；发射"},
+  {en:"empirical",cn:"adj. 经验主义的；实证的"},
+  {en:"endeavor",cn:"n./v. 努力；尽力；尝试"},
+  {en:"endure",cn:"v. 忍受；耐久；持续"},
+  {en:"enforce",cn:"v. 执行；强制；实施"},
+  {en:"enhance",cn:"v. 增强；提高；改善"},
+  {en:"enormous",cn:"adj. 巨大的；庞大的"},
+  {en:"enterprise",cn:"n. 企业；事业；进取心"},
+  {en:"enthusiasm",cn:"n. 热情；热忱；热衷"},
+  {en:"entrepreneur",cn:"n. 企业家；创业者"},
+  {en:"equivalent",cn:"adj. 等价的 n. 等价物"},
+  {en:"erosion",cn:"n. 侵蚀；腐蚀；削弱"},
+  {en:"essence",cn:"n. 本质；精华；实质"},
+  {en:"estate",cn:"n. 房地产；庄园；财产"},
+  {en:"evaluate",cn:"v. 评估；评价；估值"},
+  {en:"evolve",cn:"v. 进化；演变；发展"},
+  {en:"exaggerate",cn:"v. 夸张；夸大；言过其实"},
+  {en:"exceed",cn:"v. 超过；超越；超出"},
+  {en:"exceptional",cn:"adj. 例外的；杰出的；异常的"},
+  {en:"exclusive",cn:"adj. 独家的；排外的；专有的"},
+  {en:"execute",cn:"v. 执行；处决；实施"},
+  {en:"exempt",cn:"v. 免除 adj. 被豁免的"},
+  {en:"expand",cn:"v. 扩展；膨胀；扩张"},
+  {en:"expedition",cn:"n. 远征；探险队；考察"},
+  {en:"expel",cn:"v. 驱逐；开除；排出"},
+  {en:"explicit",cn:"adj. 明确的；清楚的；直率的"},
+  {en:"exploit",cn:"v. 开发；利用；剥削 n. 功绩"},
+  {en:"exposure",cn:"n. 暴露；曝光；接触"},
+  {en:"extensive",cn:"adj. 广泛的；大量的；广阔的"},
+  {en:"extract",cn:"v. 提取；摘录 n. 提取物；摘录"},
+  {en:"extraordinary",cn:"adj. 非凡的；特别的；离奇的"},
+  {en:"fabric",cn:"n. 织物；布料；结构"},
+  {en:"facilitate",cn:"v. 促进；帮助；使便利"},
+  {en:"faculty",cn:"n. 能力；全体教员；学院"},
+  {en:"feasible",cn:"adj. 可行的；可能的"},
+  {en:"feedback",cn:"n. 反馈；回复；回馈"},
+  {en:"fiction",cn:"n. 小说；虚构；编造"},
+  {en:"flaw",cn:"n. 缺陷；瑕疵；裂缝"},
+  {en:"fluctuate",cn:"v. 波动；涨落；起伏"},
+  {en:"formidable",cn:"adj. 强大的；可怕的；难对付的"},
+  {en:"foster",cn:"v. 培养；促进；寄养 adj. 寄养的"},
+  {en:"fragile",cn:"adj. 脆弱的；易碎的；精细的"},
+  {en:"framework",cn:"n. 框架；结构；体系"},
+  {en:"frustrate",cn:"v. 使沮丧；挫败；阻挠"},
+  {en:"fundamental",cn:"adj. 基本的 n. 基本原理"},
+  {en:"generate",cn:"v. 产生；生成；引起"},
+  {en:"genuine",cn:"adj. 真正的；真诚的；纯正的"},
+  {en:"glamour",cn:"n. 魅力；魔力；迷人的美"},
+  {en:"global",cn:"adj. 全球的；总体的；全面的"},
+  {en:"grant",cn:"v. 授予；同意 n. 拨款；补助金"},
+  {en:"guarantee",cn:"n./v. 保证；担保；保修"},
+  {en:"harsh",cn:"adj. 严厉的；苛刻的；刺耳的"},
+  {en:"hierarchy",cn:"n. 等级制度；层次结构"},
+  {en:"highlight",cn:"v. 强调；突出 n. 亮点；精彩部分"},
+  {en:"hypothesis",cn:"n. 假设；假说；猜想"},
+  {en:"identical",cn:"adj. 完全相同的；同一的"},
+  {en:"ideology",cn:"n. 意识形态；思想体系"},
+  {en:"ignite",cn:"v. 点燃；激起；着火"},
+  {en:"illuminate",cn:"v. 照亮；阐明；启发"},
+  {en:"immigrant",cn:"n. 移民 adj. 移民的"},
+  {en:"immune",cn:"adj. 免疫的；免于…的；不受影响的"},
+  {en:"implement",cn:"v. 实施；执行 n. 工具；器具"},
+  {en:"implicit",cn:"adj. 含蓄的；隐含的；绝对的"},
+  {en:"impose",cn:"v. 强加；征税；施加影响"},
+  {en:"incentive",cn:"n. 激励；刺激；动机"},
+  {en:"incorporate",cn:"v. 合并；包含；组成公司"},
+  {en:"indispensable",cn:"adj. 不可缺少的；绝对必要的"},
+  {en:"induce",cn:"v. 引起；诱导；引诱"},
+  {en:"inevitable",cn:"adj. 不可避免的；必然的"},
+  {en:"infrastructure",cn:"n. 基础设施；基础建设"},
+  {en:"inherent",cn:"adj. 固有的；内在的；天生的"},
+  {en:"initiate",cn:"v. 开始；发起；创始 n. 新入会者"},
+  {en:"innovate",cn:"v. 创新；革新；改革"},
+  {en:"insight",cn:"n. 洞察力；深刻见解；领悟"},
+  {en:"institution",cn:"n. 机构；制度；建立"},
+  {en:"intellectual",cn:"adj. 智力的 n. 知识分子"},
+  {en:"intense",cn:"adj. 强烈的；紧张的；激烈的"},
+  {en:"interact",cn:"v. 互动；相互作用；交流"},
+  {en:"interpret",cn:"v. 解释；口译；解读"},
+  {en:"interval",cn:"n. 间隔；间歇；中场休息"},
+  {en:"intrinsic",cn:"adj. 本质的；固有的；内在的"},
+  {en:"investigate",cn:"v. 调查；研究；审查"},
+  {en:"isolate",cn:"v. 隔离；孤立；分离"},
+  {en:"justify",cn:"v. 证明…正确；为…辩护"},
+  {en:"legislation",cn:"n. 立法；法规；法律"},
+  {en:"liberal",cn:"adj. 自由的；开明的 n. 自由主义者"},
+  {en:"likelihood",cn:"n. 可能性；概率"},
+  {en:"literally",cn:"adv. 字面上地；确实地；简直"},
+  {en:"logical",cn:"adj. 逻辑的；合理的"},
+  {en:"magnificent",cn:"adj. 壮丽的；宏伟的；极好的"},
+  {en:"manifest",cn:"v. 表明 adj. 明显的 n. 货单"},
+  {en:"manipulate",cn:"v. 操纵；操作；控制"},
+  {en:"mechanism",cn:"n. 机制；机械；机理"},
+  {en:"mediate",cn:"v. 调解；斡旋；传达 adj. 间接的"},
+  {en:"migrate",cn:"v. 迁移；移居；迁徙"},
+  {en:"momentum",cn:"n. 势头；动量；动力"},
+  {en:"monitor",cn:"n. 班长 v. 监控；监视"},
+  {en:"monopoly",cn:"n. 垄断；独占；专利"},
+  {en:"morality",cn:"n. 道德；品行；道德观"},
+  {en:"narrative",cn:"n. 叙述；故事 adj. 叙事的"},
+  {en:"negotiate",cn:"v. 谈判；协商；议定"},
+  {en:"nevertheless",cn:"adv. 然而；不过；尽管如此"},
+  {en:"notion",cn:"n. 概念；观念；想法"},
+  {en:"nurture",cn:"v./n. 养育；培养；滋养"},
+  {en:"objective",cn:"n. 目标 adj. 客观的"},
+  {en:"obligation",cn:"n. 义务；责任；债务"},
+  {en:"obstacle",cn:"n. 障碍；阻碍；绊脚石"},
+  {en:"occupy",cn:"v. 占据；占用；使忙碌"},
+  {en:"offspring",cn:"n. 后代；子孙；产物"},
+  {en:"optimistic",cn:"adj. 乐观的；乐观主义的"},
+  {en:"orient",cn:"v. 使适应；确定方向 n. 东方"},
+  {en:"overwhelm",cn:"v. 压倒；淹没；使不知所措"},
+  {en:"panel",cn:"n. 面板；专家小组；仪表板"},
+  {en:"paradox",cn:"n. 悖论；矛盾；似非而是的说法"},
+  {en:"passion",cn:"n. 热情；激情；酷爱"},
+  {en:"patent",cn:"n. 专利 adj. 专利的 v. 取得专利"},
+  {en:"penetrate",cn:"v. 穿透；渗透；洞察"},
+  {en:"perceive",cn:"v. 感知；察觉；理解"},
+  {en:"persistent",cn:"adj. 坚持不懈的；持续的；固执的"},
+  {en:"perspective",cn:"n. 观点；视角；透视"},
+  {en:"philosophy",cn:"n. 哲学；人生观；原理"},
+  {en:"plausible",cn:"adj. 似乎合理的；貌似可信的"},
+  {en:"portray",cn:"v. 描绘；扮演；刻画"},
+  {en:"potential",cn:"adj. 潜在的 n. 潜力；可能性"},
+  {en:"precede",cn:"v. 先于；在…之前；优于"},
+  {en:"predominant",cn:"adj. 主要的；占优势的；显著的"},
+  {en:"prejudice",cn:"n. 偏见 v. 使有偏见；损害"},
+  {en:"preliminary",cn:"adj. 初步的 n. 初步行动"},
+  {en:"premium",cn:"n. 保费 adj. 高端的；优质的"},
+  {en:"preserve",cn:"v. 保存；保护；维护 n. 保护区"},
+  {en:"prevail",cn:"v. 盛行；占优势；获胜"},
+  {en:"priority",cn:"n. 优先；优先权；重点"},
+  {en:"profound",cn:"adj. 深刻的；深远的；渊博的"},
+  {en:"prohibit",cn:"v. 禁止；阻止；妨碍"},
+  {en:"prominent",cn:"adj. 突出的；著名的；显著的"},
+  {en:"prompt",cn:"v. 促使 adj. 迅速的 n. 提示"},
+  {en:"prosecute",cn:"v. 起诉；检举；公诉"},
+  {en:"prospect",cn:"n. 前景；展望；可能性"},
+  {en:"provoke",cn:"v. 挑衅；激起；激怒"},
+  {en:"purchase",cn:"v./n. 购买；采购"},
+  {en:"pursue",cn:"v. 追求；追赶；从事"},
+  {en:"random",cn:"adj. 随机的；任意的；胡乱的"},
+  {en:"recession",cn:"n. 衰退；经济衰退；退后"},
+  {en:"reconcile",cn:"v. 和解；调和；使一致"},
+  {en:"refine",cn:"v. 精炼；改进；完善"},
+  {en:"regulate",cn:"v. 调节；管理；控制"},
+  {en:"relevant",cn:"adj. 相关的；切题的；有意义的"},
+  {en:"reluctant",cn:"adj. 不情愿的；勉强的"},
+  {en:"render",cn:"v. 致使；提供；渲染"},
+  {en:"reputation",cn:"n. 名誉；名声；声望"},
+  {en:"resemble",cn:"v. 像；类似于；与…相似"},
+  {en:"resolve",cn:"v. 解决；决心 n. 决心；坚决"},
+  {en:"restrain",cn:"v. 抑制；约束；阻止"},
+  {en:"retain",cn:"v. 保留；保持；记住"},
+  {en:"reveal",cn:"v. 揭示；透露；展现"},
+  {en:"revenue",cn:"n. 收入；税收；收益"},
+  {en:"reverse",cn:"v. 逆转 adj. 相反的 n. 反面"},
+  {en:"revolution",cn:"n. 革命；彻底改变；旋转"},
+  {en:"rigorous",cn:"adj. 严格的；严密的；缜密的"},
+  {en:"sacred",cn:"adj. 神圣的；宗教的；庄严的"},
+  {en:"sacrifice",cn:"v./n. 牺牲；献祭；舍弃"},
+  {en:"scandal",cn:"n. 丑闻；流言蜚语；耻辱"},
+  {en:"scheme",cn:"n. 计划；阴谋 v. 策划；密谋"},
+  {en:"scrutiny",cn:"n. 详细审查；仔细检查；监督"},
+  {en:"segment",cn:"n. 部分；片段 v. 分割；划分"},
+  {en:"sensation",cn:"n. 感觉；轰动；知觉"},
+  {en:"sentiment",cn:"n. 情感；情绪；观点"},
+  {en:"sequence",cn:"n. 顺序；序列；连续"},
+  {en:"skeptical",cn:"adj. 怀疑的；多疑的"},
+  {en:"sophisticated",cn:"adj. 复杂的；精密的；老练的"},
+  {en:"sovereign",cn:"n. 君主 adj. 至高无上的；主权的"},
+  {en:"speculate",cn:"v. 推测；投机；思索"},
+  {en:"spontaneous",cn:"adj. 自发的；自然的；即兴的"},
+  {en:"stability",cn:"n. 稳定；稳定性；稳固"},
+  {en:"stereotype",cn:"n. 刻板印象；陈词滥调"},
+  {en:"strategy",cn:"n. 策略；战略；计谋"},
+  {en:"subordinate",cn:"n. 下属 adj. 下级的；次要的"},
+  {en:"subsidy",cn:"n. 补贴；津贴；补助金"},
+  {en:"substantial",cn:"adj. 大量的；实质的；重大的"},
+  {en:"subtle",cn:"adj. 微妙的；精细的；不易察觉的"},
+  {en:"sufficient",cn:"adj. 充分的；足够的"},
+  {en:"superficial",cn:"adj. 表面的；肤浅的；浅薄的"},
+  {en:"surrender",cn:"v./n. 投降；屈服；放弃"},
+  {en:"suspend",cn:"v. 暂停；悬挂；中止"},
+  {en:"sustainable",cn:"adj. 可持续的；可维持的"},
+  {en:"symptom",cn:"n. 症状；征兆；征候"},
+  {en:"synthetic",cn:"adj. 合成的；人造的；综合的"},
+  {en:"tackle",cn:"v. 处理；解决 n. 用具；装备"},
+  {en:"tempt",cn:"v. 诱惑；引诱；吸引"},
+  {en:"tendency",cn:"n. 趋势；倾向；癖好"},
+  {en:"territory",cn:"n. 领土；领域；范围"},
+  {en:"testify",cn:"v. 作证；证明；表明"},
+  {en:"therapy",cn:"n. 治疗；疗法；心理治疗"},
+  {en:"thorough",cn:"adj. 彻底的；完全的；周密的"},
+  {en:"tolerance",cn:"n. 容忍；宽容；忍耐力"},
+  {en:"trait",cn:"n. 特征；特点；特性"},
+  {en:"transaction",cn:"n. 交易；业务；办理"},
+  {en:"transform",cn:"v. 转变；改变；转换"},
+  {en:"transparent",cn:"adj. 透明的；明显的；坦率的"},
+  {en:"trigger",cn:"v. 触发 n. 扳机；起因"},
+  {en:"ultimate",cn:"adj. 最终的；根本的 n. 终极"},
+  {en:"undergo",cn:"v. 经历；遭受；承受"},
+  {en:"undermine",cn:"v. 削弱；破坏；暗中损害"},
+  {en:"unprecedented",cn:"adj. 前所未有的；空前的"},
+  {en:"valid",cn:"adj. 有效的；合理的；合法的"},
+  {en:"venture",cn:"n. 企业 v. 冒险；敢于"},
+  {en:"verify",cn:"v. 核实；验证；证实"},
+  {en:"versatile",cn:"adj. 多才多艺的；多功能的"},
+  {en:"vigorous",cn:"adj. 精力充沛的；有力的；旺盛的"},
+  {en:"virtue",cn:"n. 美德；优点；德行"},
+  {en:"vulnerable",cn:"adj. 脆弱的；易受伤的；敏感的"},
+  {en:"warrant",cn:"n. 许可令 v. 保证；担保"},
+  {en:"welfare",cn:"n. 福利；幸福；安康"},
+  {en:"withdraw",cn:"v. 撤回；退出；取款"},
+  {en:"wreck",cn:"n. 残骸 v. 破坏；毁坏；使失事"},
+  {en:"yield",cn:"v. 产出；屈服 n. 产量；收益"},
+];
+
+function getDailySeed() {
+  const now = new Date();
+  return now.getFullYear() * 10000 + (now.getMonth()+1) * 100 + now.getDate();
+}
+
+function shuffleWithSeed(arr, seed) {
+  const shuffled = arr.slice();
+  let s = seed;
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    s = (s * 16807 + 0) % 2147483647;
+    const j = s % (i + 1);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function getDailyWords() {
+  const seed = getDailySeed();
+  return shuffleWithSeed(CET6_WORDS, seed).slice(0, 40);
+}
+
+let engLearned = {};
+
+function loadEngProgress() {
+  const today = getDailySeed();
+  const saved = JSON.parse(localStorage.getItem('hkEngProgress') || 'null');
+  if (saved && saved.date === today) {
+    engLearned = saved.learned || {};
+  } else {
+    engLearned = {};
+    saveEngProgress();
+  }
+}
+
+function saveEngProgress() {
+  localStorage.setItem('hkEngProgress', JSON.stringify({
+    date: getDailySeed(),
+    learned: engLearned
+  }));
+}
+
+function renderWordCards() {
+  const words = getDailyWords();
+  const grid = document.getElementById('engWordGrid');
+  const learnedCount = Object.values(engLearned).filter(v => v).length;
+
+  grid.innerHTML = words.map((w, i) => {
+    const isLearned = engLearned[w.en];
+    const cls = ['eng-word-card'];
+    if (isLearned) cls.push('learned');
+    return `
+      <div class="${cls.join(' ')}" onclick="onWordClick(this, '${w.en.replace(/'/g, "\\'")})" data-word="${w.en}">
+        <span class="eng-en">${w.en}</span>
+        <span class="eng-cn">${w.cn}</span>
+      </div>`;
+  }).join('');
+
+  updateEngProgress();
+}
+
+function onWordClick(el, word) {
+  el.classList.toggle('flipped');
+  if (!engLearned[word]) {
+    engLearned[word] = true;
+    el.classList.add('learned');
+    saveEngProgress();
+    updateEngProgress();
+  }
+}
+
+function updateEngProgress() {
+  const total = 40;
+  const learned = Object.values(engLearned).filter(v => v).length;
+  const pct = Math.round((learned / total) * 100);
+
+  document.getElementById('engProgressFill').style.width = pct + '%';
+  document.getElementById('engStatsText').textContent =
+    t('eng_progress').replace('{0}', learned).replace('{1}', total);
+}
+
+function flipAllCards() {
+  document.querySelectorAll('.eng-word-card').forEach(c => c.classList.toggle('flipped'));
+}
+
+function markAllLearned() {
+  const words = getDailyWords();
+  words.forEach(w => { engLearned[w.en] = true; });
+  saveEngProgress();
+  renderWordCards();
+}
+
+function resetEngProgress() {
+  engLearned = {};
+  saveEngProgress();
+  document.querySelectorAll('.eng-word-card').forEach(c => {
+    c.classList.remove('flipped', 'learned');
+  });
+  updateEngProgress();
+}
+
+// ==================== 贪吃蛇游戏 ====================
+const SNAKE_COLS = 16;
+const SNAKE_ROWS = 16;
+const SNAKE_SPEED = 180;
+
+let snake = [];
+let snakeDir = { x: 1, y: 0 };
+let snakeNextDir = { x: 1, y: 0 };
+let snakeFood = { x: 0, y: 0 };
+let snakeScore = 0;
+let snakeRunning = false;
+let snakePaused = false;
+let snakeTimer = null;
+let snakeCtx = null;
+let snakeHighScore = parseInt(localStorage.getItem('hkSnakeHigh') || '0');
+
+function snakeInitCanvas() {
+  const canvas = document.getElementById('snakeCanvas');
+  snakeCtx = canvas.getContext('2d');
+}
+
+function snakeReset() {
+  const cx = Math.floor(SNAKE_COLS / 2);
+  const cy = Math.floor(SNAKE_ROWS / 2);
+  snake = [
+    { x: cx, y: cy },
+    { x: cx - 1, y: cy },
+    { x: cx - 2, y: cy },
+  ];
+  snakeDir = { x: 1, y: 0 };
+  snakeNextDir = { x: 1, y: 0 };
+  snakeScore = 0;
+  snakePaused = false;
+  document.getElementById('snakeScore').textContent = '0';
+  snakePlaceFood();
+}
+
+function snakePlaceFood() {
+  const occupied = new Set(snake.map(s => s.x + ',' + s.y));
+  const free = [];
+  for (let x = 0; x < SNAKE_COLS; x++) {
+    for (let y = 0; y < SNAKE_ROWS; y++) {
+      if (!occupied.has(x + ',' + y)) free.push({ x, y });
+    }
+  }
+  snakeFood = free.length > 0 ? free[Math.floor(Math.random() * free.length)] : { x: 5, y: 5 };
+}
+
+function snakeDraw() {
+  const ctx = snakeCtx;
+  const canvas = document.getElementById('snakeCanvas');
+  const cellW = canvas.width / SNAKE_COLS;
+  const cellH = canvas.height / SNAKE_ROWS;
+
+  // 背景
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-start').trim() || '#F5FFE8';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 网格线
+  ctx.strokeStyle = 'rgba(0,0,0,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= SNAKE_COLS; x++) {
+    ctx.beginPath(); ctx.moveTo(x * cellW, 0); ctx.lineTo(x * cellW, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y <= SNAKE_ROWS; y++) {
+    ctx.beginPath(); ctx.moveTo(0, y * cellH); ctx.lineTo(canvas.width, y * cellH); ctx.stroke();
+  }
+
+  // 食物 - 方形蛋糕
+  const fx = snakeFood.x * cellW, fy = snakeFood.y * cellH;
+  const pad = 2, x1 = fx + pad, y1 = fy + pad, bw = cellW - pad * 2, bh = cellH - pad * 2;
+
+  // 蛋糕主体（淡黄色方块，右下角阴影）
+  ctx.fillStyle = '#DEB887';
+  ctx.fillRect(x1 + 1, y1 + 1, bw, bh);
+  ctx.fillStyle = '#FFF3CD';
+  ctx.fillRect(x1, y1, bw, bh);
+
+  // 蛋糕分层线
+  ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(x1, y1 + bh * 0.55); ctx.lineTo(x1 + bw, y1 + bh * 0.55); ctx.stroke();
+
+  // 粉色奶油层（顶部锯齿）
+  const creamH = bh * 0.4;
+  const creamY = y1;
+  ctx.fillStyle = '#FFB6C1';
+  ctx.beginPath();
+  ctx.moveTo(x1, creamY + creamH);
+  ctx.lineTo(x1, creamY + creamH * 0.4);
+  // 锯齿边
+  const waves = 3;
+  for (let i = 0; i < waves; i++) {
+    const dx = bw / waves;
+    ctx.quadraticCurveTo(x1 + dx * (i + 0.3), creamY - 2, x1 + dx * (i + 0.5), creamY + creamH * 0.25);
+    ctx.quadraticCurveTo(x1 + dx * (i + 0.7), creamY + creamH * 0.6, x1 + dx * (i + 1), creamY + creamH * 0.4);
+  }
+  ctx.lineTo(x1 + bw, creamY + creamH);
+  ctx.closePath();
+  ctx.fill();
+
+  // 奶油高光
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.fillRect(x1 + 2, creamY + 2, bw * 0.3, creamH * 0.35);
+
+  // 顶部樱桃
+  const cherryCX = x1 + bw * 0.5, cherryCY = creamY + creamH * 0.15;
+  ctx.fillStyle = '#E53935';
+  ctx.beginPath();
+  ctx.arc(cherryCX, cherryCY, bw * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+  // 樱桃高光
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.arc(cherryCX - 1.5, cherryCY - 1.5, bw * 0.07, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 蛇
+  const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+  snake.forEach((seg, i) => {
+    const sx = seg.x * cellW, sy = seg.y * cellH;
+    const pad = 1;
+    if (i === 0) {
+      // 蛇头 — 粉红色
+      const grad = ctx.createLinearGradient(sx, sy, sx + cellW, sy + cellH);
+      grad.addColorStop(0, '#FF69B4'); grad.addColorStop(1, '#E75480');
+      ctx.fillStyle = grad;
+      snakeRoundRect(ctx, sx + pad, sy + pad, cellW - pad * 2, cellH - pad * 2, 6);
+      // 眼睛
+      ctx.fillStyle = 'white';
+      const ex1 = sx + cellW * 0.3, ex2 = sx + cellW * 0.7;
+      const ey = sy + cellH * 0.3;
+      ctx.beginPath(); ctx.arc(ex1, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex2, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#333';
+      ctx.beginPath(); ctx.arc(ex1, ey, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex2, ey, 1.3, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const alpha = 0.5 + 0.5 * (1 - i / snake.length);
+      ctx.fillStyle = isNight ? `rgba(180,140,220,${alpha})` : `rgba(255,182,193,${alpha})`;
+      snakeRoundRect(ctx, sx + pad, sy + pad, cellW - pad * 2, cellH - pad * 2, 5);
+    }
+  });
+}
+
+function snakeRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function snakeStep() {
+  if (snakePaused) return;
+  snakeDir = { ...snakeNextDir };
+  const head = snake[0];
+  const newHead = { x: head.x + snakeDir.x, y: head.y + snakeDir.y };
+
+  // 穿墙——从对面出来（永恒模式）
+  if (newHead.x < 0) newHead.x = SNAKE_COLS - 1;
+  if (newHead.x >= SNAKE_COLS) newHead.x = 0;
+  if (newHead.y < 0) newHead.y = SNAKE_ROWS - 1;
+  if (newHead.y >= SNAKE_ROWS) newHead.y = 0;
+
+  // 碰到自己——截断尾巴，永不死亡
+  const selfIdx = snake.findIndex(s => s.x === newHead.x && s.y === newHead.y);
+  if (selfIdx >= 0) {
+    // 把撞到的部分之前的尾巴全去掉，蛇变短
+    snake.splice(selfIdx);
+  }
+
+  snake.unshift(newHead);
+
+  if (newHead.x === snakeFood.x && newHead.y === snakeFood.y) {
+    snakeScore += 10;
+    document.getElementById('snakeScore').textContent = snakeScore;
+    snakePlaceFood();
+  } else {
+    snake.pop();
+  }
+
+  snakeDraw();
+}
+
+function snakeEndAndSave() {
+  // 手动结束：记录分数到排行榜
+  if (snakeScore > snakeHighScore) {
+    snakeHighScore = snakeScore;
+    localStorage.setItem('hkSnakeHigh', snakeHighScore);
+  }
+  if (snakeScore > 0) saveSnakeScore(snakeScore);
+  // 重置游戏但保持运行
+  snakeScore = 0;
+  document.getElementById('snakeScore').textContent = '0';
+  snakeReset();
+  snakeDraw();
+}
+
+function snakeStart() {
+  if (snakeRunning) return;
+  snakeInitCanvas();
+  snakeReset();
+  snakeDraw();
+  snakeRunning = true;
+  snakeTimer = setInterval(snakeStep, SNAKE_SPEED);
+  updateSnakeHints();
+}
+
+function snakePauseToggle() {
+  if (!snakeRunning) return;
+  snakePaused = !snakePaused;
+  document.getElementById('snakePauseBtn').textContent = snakePaused ? '▶ 继续' : '⏸ 暂停';
+}
+
+function snakeStop() {
+  snakeRunning = false;
+  snakePaused = false;
+  if (snakeTimer) { clearInterval(snakeTimer); snakeTimer = null; }
+}
+
+function snakeSetDir(dx, dy) {
+  if (!snakeRunning || snakePaused) return;
+  // 禁止反向
+  if (dx + snakeDir.x === 0 && dy + snakeDir.y === 0) return;
+  snakeNextDir = { x: dx, y: dy };
+}
+
+function openGame() {
+  document.getElementById('gameOverlay').classList.add('active');
+  snakeInitCanvas();
+  if (!snakeRunning) { snakeReset(); snakeDraw(); }
+  updateSnakeHints();
+}
+
+function closeGame() {
+  if (snakeRunning && snakeScore > 0) {
+    if (snakeScore > snakeHighScore) {
+      snakeHighScore = snakeScore;
+      localStorage.setItem('hkSnakeHigh', snakeHighScore);
+    }
+    saveSnakeScore(snakeScore);
+  }
+  snakeStop();
+  document.getElementById('gameOverlay').classList.remove('active');
+}
+
+function updateSnakeHints() {
+  const isMobile = window.innerWidth <= 768;
+  document.querySelector('.game-hint.mobile').style.display = isMobile ? 'block' : 'none';
+  document.querySelector('.game-hint:not(.mobile)').style.display = isMobile ? 'none' : 'block';
+  document.getElementById('gameDpad').classList.toggle('show', isMobile);
+}
+
+function updateSnakePauseBtnText() {
+  document.getElementById('snakePauseBtn').textContent = snakePaused ? '▶ 继续' : '⏸ 暂停';
+}
+
+// 窗口大小变化时更新提示
+window.addEventListener('resize', () => {
+  if (document.getElementById('gameOverlay').classList.contains('active')) {
+    updateSnakeHints();
+  }
+});
+
+// ==================== 开心消消乐 ====================
+const MATCH3_SIZE = 8;
+const MATCH3_TYPES = 5;
+const MATCH3_CELL = 40; // 320 / 8
+const MATCH3_ICONS = ['❤️','💎','⭐','🍬','🌸'];
+
+let match3Running = false;
+let match3Grid = [];
+let match3Selected = null; // {x, y} | null
+let match3Score = 0;
+let match3Ctx = null;
+let match3Animating = false;
+
+function match3InitCanvas() {
+  const canvas = document.getElementById('match3Canvas');
+  match3Ctx = canvas.getContext('2d');
+}
+
+function match3RandomGrid() {
+  const g = [];
+  for (let y = 0; y < MATCH3_SIZE; y++) {
+    g[y] = [];
+    for (let x = 0; x < MATCH3_SIZE; x++) {
+      // 避免初始化即有三连
+      let type;
+      do {
+        type = Math.floor(Math.random() * MATCH3_TYPES);
+      } while (
+        (x >= 2 && g[y][x-1] === type && g[y][x-2] === type) ||
+        (y >= 2 && g[y-1][x] === type && g[y-2][x] === type)
+      );
+      g[y][x] = type;
+    }
+  }
+  return g;
+}
+
+function match3FindMatches(grid) {
+  const matches = new Set();
+  // 横向
+  for (let y = 0; y < MATCH3_SIZE; y++) {
+    for (let x = 0; x < MATCH3_SIZE - 2; x++) {
+      const t = grid[y][x];
+      if (t < 0) continue;
+      let len = 1;
+      while (x + len < MATCH3_SIZE && grid[y][x + len] === t) len++;
+      if (len >= 3) {
+        for (let i = 0; i < len; i++) matches.add((x + i) + ',' + y);
+      }
+      x += len - 1;
+    }
+  }
+  // 纵向
+  for (let x = 0; x < MATCH3_SIZE; x++) {
+    for (let y = 0; y < MATCH3_SIZE - 2; y++) {
+      const t = grid[y][x];
+      if (t < 0) continue;
+      let len = 1;
+      while (y + len < MATCH3_SIZE && grid[y + len][x] === t) len++;
+      if (len >= 3) {
+        for (let i = 0; i < len; i++) matches.add(x + ',' + (y + i));
+      }
+      y += len - 1;
+    }
+  }
+  return matches;
+}
+
+function match3RemoveAndDrop(grid, matches) {
+  // 标记消除位置为 -1
+  for (const key of matches) {
+    const [x, y] = key.split(',').map(Number);
+    grid[y][x] = -1;
+  }
+  // 下落
+  for (let x = 0; x < MATCH3_SIZE; x++) {
+    let writeY = MATCH3_SIZE - 1;
+    for (let y = MATCH3_SIZE - 1; y >= 0; y--) {
+      if (grid[y][x] >= 0) {
+        grid[writeY][x] = grid[y][x];
+        writeY--;
+      }
+    }
+    // 顶部填充新糖果
+    for (let y = writeY; y >= 0; y--) {
+      grid[y][x] = Math.floor(Math.random() * MATCH3_TYPES);
+    }
+  }
+}
+
+function match3Swap(x1, y1, x2, y2) {
+  const g = match3Grid;
+  [g[y1][x1], g[y2][x2]] = [g[y2][x2], g[y1][x1]];
+  const matches = match3FindMatches(g);
+  if (matches.size === 0) {
+    // 无消除，换回来
+    [g[y1][x1], g[y2][x2]] = [g[y2][x2], g[y1][x1]];
+    return false;
+  }
+  return true;
+}
+
+function match3ProcessMatches() {
+  if (match3Animating) return;
+  const matches = match3FindMatches(match3Grid);
+  if (matches.size === 0) return;
+
+  match3Animating = true;
+  const eliminated = matches.size;
+  match3Score += eliminated * 5;
+  document.getElementById('match3Score').textContent = match3Score;
+
+  match3RemoveAndDrop(match3Grid, matches);
+  match3Draw();
+
+  // 短暂延迟后检查是否有新的连锁消除
+  setTimeout(() => {
+    match3Animating = false;
+    const newMatches = match3FindMatches(match3Grid);
+    if (newMatches.size > 0) {
+      match3ProcessMatches();
+    } else {
+      match3Draw();
+      match3Selected = null;
+    }
+  }, 250);
+}
+
+function match3Draw() {
+  const ctx = match3Ctx;
+  const canvas = document.getElementById('match3Canvas');
+  const cell = MATCH3_CELL;
+  const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+
+  // 背景
+  ctx.fillStyle = isNight ? '#2A2240' : '#FFF8F0';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 网格线
+  ctx.strokeStyle = isNight ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= MATCH3_SIZE; i++) {
+    ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(canvas.width, i * cell); ctx.stroke();
+  }
+
+  // 糖果
+  for (let y = 0; y < MATCH3_SIZE; y++) {
+    for (let x = 0; x < MATCH3_SIZE; x++) {
+      const type = match3Grid[y][x];
+      if (type < 0) continue;
+      const cx = x * cell + cell / 2;
+      const cy = y * cell + cell / 2;
+      const r = cell / 2 - 3;
+
+      // 糖果圆形背景
+      const colors = ['#FF6B6B','#64B5F6','#FFD54F','#FFAB91','#CE93D8'];
+      ctx.fillStyle = colors[type];
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 高光
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(cx - r*0.25, cy - r*0.3, r*0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 图标
+      ctx.font = '18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(MATCH3_ICONS[type], cx, cy);
+
+      // 选中高亮
+      if (match3Selected && match3Selected.x === x && match3Selected.y === y) {
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+}
+
+function match3Reset() {
+  match3Grid = match3RandomGrid();
+  match3Score = 0;
+  match3Selected = null;
+  match3Animating = false;
+  document.getElementById('match3Score').textContent = '0';
+  match3Draw();
+}
+
+function match3Start() {
+  match3InitCanvas();
+  match3Reset();
+  match3Running = true;
+}
+
+function match3HandleClick(e) {
+  if (!match3Running || match3Animating) return;
+  const canvas = document.getElementById('match3Canvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = 320 / rect.width;
+  const scaleY = 320 / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const mx = (clientX - rect.left) * scaleX;
+  const my = (clientY - rect.top) * scaleY;
+  const x = Math.floor(mx / MATCH3_CELL);
+  const y = Math.floor(my / MATCH3_CELL);
+
+  if (x < 0 || x >= MATCH3_SIZE || y < 0 || y >= MATCH3_SIZE) return;
+
+  if (match3Selected === null) {
+    match3Selected = { x, y };
+    match3Draw();
+  } else if (match3Selected.x === x && match3Selected.y === y) {
+    // 取消选择
+    match3Selected = null;
+    match3Draw();
+  } else {
+    // 检查是否相邻
+    const dx = Math.abs(x - match3Selected.x);
+    const dy = Math.abs(y - match3Selected.y);
+    if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
+      const swapped = match3Swap(match3Selected.x, match3Selected.y, x, y);
+      match3Selected = null;
+      match3Draw();
+      if (swapped) {
+        setTimeout(() => match3ProcessMatches(), 150);
+      }
+    } else {
+      // 不相邻，重新选择
+      match3Selected = { x, y };
+      match3Draw();
+    }
+  }
+}
+
+function openMatch3() {
+  document.getElementById('match3Overlay').classList.add('active');
+  match3InitCanvas();
+  if (!match3Running) { match3Reset(); }
+  match3Running = true;
+  match3Draw();
+}
+
+function closeMatch3() {
+  if (match3Running && match3Score > 0) saveMatch3Score(match3Score);
+  match3Running = false;
+  match3Selected = null;
+  document.getElementById('match3Overlay').classList.remove('active');
+}
+
+// ==================== 排行榜 API ====================
+const API_BASE = window.location.origin;
+
+async function apiGet(path) {
+  const res = await fetch(API_BASE + path);
+  if (!res.ok) throw new Error('API error');
+  return res.json();
+}
+
+async function apiPost(path, data) {
+  const res = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error('API error');
+  return res.json();
+}
+
+function escapeHTML(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderLeaderboardHTML(lb) {
+  if (!lb || lb.length === 0) {
+    return `<li class="leaderboard-empty">${t('lb_empty')}</li>`;
+  }
+  const rankEmoji = ['🥇', '🥈', '🥉'];
+  const rankClass = ['gold', 'silver', 'bronze'];
+  return lb.slice(0, 10).map((entry, i) => {
+    const rk = i < 3 ? `<span class="lb-rank ${rankClass[i]}">${rankEmoji[i]}</span>` : `<span class="lb-rank">${i + 1}</span>`;
+    return `
+      <li class="leaderboard-item">
+        ${rk}
+        <span class="lb-name">${escapeHTML(entry.name)}</span>
+        <span class="lb-score">${entry.score}分</span>
+        <span class="lb-date">${entry.date}</span>
+      </li>`;
+  }).join('');
+}
+
+// 玩家昵称（本地存储偏好）
+function getSnakePlayerName() {
+  return localStorage.getItem('hkSnakeName') || '';
+}
+function saveSnakeName() {
+  const name = document.getElementById('snakeNameInput').value.trim();
+  if (!name) return;
+  localStorage.setItem('hkSnakeName', name);
+  document.getElementById('snakeNameInput').value = name;
+  fetchSnakeLeaderboard();
+}
+function loadSnakeName() {
+  document.getElementById('snakeNameInput').value = getSnakePlayerName();
+}
+
+function getMatch3PlayerName() {
+  return localStorage.getItem('hkMatch3Name') || '';
+}
+function saveMatch3Name() {
+  const name = document.getElementById('match3NameInput').value.trim();
+  if (!name) return;
+  localStorage.setItem('hkMatch3Name', name);
+  document.getElementById('match3NameInput').value = name;
+  fetchMatch3Leaderboard();
+}
+function loadMatch3Name() {
+  document.getElementById('match3NameInput').value = getMatch3PlayerName();
+}
+
+// 从服务器获取排行榜
+async function fetchSnakeLeaderboard() {
+  const list = document.getElementById('snakeLeaderboard');
+  list.innerHTML = `<li class="leaderboard-empty">${t('lb_loading')}</li>`;
+  try {
+    const lb = await apiGet('/api/leaderboard/snake');
+    list.innerHTML = renderLeaderboardHTML(lb);
+  } catch (e) {
+    list.innerHTML = `<li class="leaderboard-empty">⚠️ 加载失败</li>`;
+  }
+}
+
+async function fetchMatch3Leaderboard() {
+  const list = document.getElementById('match3Leaderboard');
+  list.innerHTML = `<li class="leaderboard-empty">${t('lb_loading')}</li>`;
+  try {
+    const lb = await apiGet('/api/leaderboard/match3');
+    list.innerHTML = renderLeaderboardHTML(lb);
+  } catch (e) {
+    list.innerHTML = `<li class="leaderboard-empty">⚠️ 加载失败</li>`;
+  }
+}
+
+// 提交分数到服务器
+async function saveSnakeScore(score) {
+  const name = getSnakePlayerName() || '匿名玩家';
+  try {
+    await apiPost('/api/leaderboard/snake', { name, score });
+    await fetchSnakeLeaderboard();
+  } catch (e) {
+    console.error('提交分数失败', e);
+  }
+}
+
+async function saveMatch3Score(score) {
+  const name = getMatch3PlayerName() || '匿名玩家';
+  try {
+    await apiPost('/api/leaderboard/match3', { name, score });
+    await fetchMatch3Leaderboard();
+  } catch (e) {
+    console.error('提交分数失败', e);
+  }
+}
+
+function renderAllLeaderboards() {
+  loadSnakeName();
+  loadMatch3Name();
+  loadTetrisName();
+  fetchSnakeLeaderboard();
+  fetchMatch3Leaderboard();
+  fetchTetrisLeaderboard();
+}
+
+// ==================== 俄罗斯方块 ====================
+const TETRIS_COLS = 10;
+const TETRIS_ROWS = 20;
+const TETRIS_BLOCK = 24;
+
+const TETRIS_PIECES = [
+  { shape: [[1,1,1,1]], color: '#00E5FF' },                 // I
+  { shape: [[1,1],[1,1]], color: '#FFD600' },                 // O
+  { shape: [[0,1,0],[1,1,1]], color: '#AB47BC' },             // T
+  { shape: [[1,0,0],[1,1,1]], color: '#2979FF' },             // J
+  { shape: [[0,0,1],[1,1,1]], color: '#FF9100' },             // L
+  { shape: [[0,1,1],[1,1,0]], color: '#4CAF50' },             // S
+  { shape: [[1,1,0],[0,1,1]], color: '#F44336' },             // Z
+];
+
+let tetrisBoard = [];
+let tetrisPiece = null;
+let tetrisPieceX = 0, tetrisPieceY = 0;
+let tetrisPieceIdx = 0;
+let tetrisNextIdx = 0;
+let tetrisScore = 0;
+let tetrisLines = 0;
+let tetrisLevel = 1;
+let tetrisRunning = false;
+let tetrisPaused = false;
+let tetrisTimer = null;
+
+function tetrisInitBoard() {
+  tetrisBoard = Array.from({length: TETRIS_ROWS}, () => Array(TETRIS_COLS).fill(0));
+}
+
+function tetrisSpawn() {
+  tetrisPieceIdx = tetrisNextIdx;
+  tetrisNextIdx = Math.floor(Math.random() * TETRIS_PIECES.length);
+  const def = TETRIS_PIECES[tetrisPieceIdx];
+  tetrisPiece = def.shape.map(r => [...r]);
+  tetrisPieceX = Math.floor((TETRIS_COLS - tetrisPiece[0].length) / 2);
+  tetrisPieceY = tetrisPiece[0].length === 4 ? -1 : 0;
+  // check collision on spawn
+  if (tetrisCollision(tetrisPieceX, tetrisPieceY, tetrisPiece)) {
+    tetrisGameOver();
+  }
+}
+
+function tetrisCollision(px, py, piece) {
+  for (let r = 0; r < piece.length; r++) {
+    for (let c = 0; c < piece[r].length; c++) {
+      if (!piece[r][c]) continue;
+      const bx = px + c, by = py + r;
+      if (bx < 0 || bx >= TETRIS_COLS || by >= TETRIS_ROWS) return true;
+      if (by >= 0 && tetrisBoard[by][bx]) return true;
+    }
+  }
+  return false;
+}
+
+function tetrisRotate() {
+  const p = tetrisPiece;
+  const rotated = Array.from({length: p[0].length}, (_, r) =>
+    Array.from({length: p.length}, (_, c) => p[p.length - 1 - c][r])
+  );
+  // wall kick
+  if (!tetrisCollision(tetrisPieceX, tetrisPieceY, rotated)) {
+    tetrisPiece = rotated;
+  } else if (!tetrisCollision(tetrisPieceX - 1, tetrisPieceY, rotated)) {
+    tetrisPiece = rotated; tetrisPieceX--;
+  } else if (!tetrisCollision(tetrisPieceX + 1, tetrisPieceY, rotated)) {
+    tetrisPiece = rotated; tetrisPieceX++;
+  }
+}
+
+function tetrisLock() {
+  for (let r = 0; r < tetrisPiece.length; r++) {
+    for (let c = 0; c < tetrisPiece[r].length; c++) {
+      if (!tetrisPiece[r][c]) continue;
+      const by = tetrisPieceY + r;
+      if (by < 0) { tetrisGameOver(); return; }
+      tetrisBoard[by][tetrisPieceX + c] = tetrisPieceIdx + 1;
+    }
+  }
+  tetrisClearLines();
+  tetrisSpawn();
+}
+
+function tetrisClearLines() {
+  let cleared = 0;
+  for (let r = TETRIS_ROWS - 1; r >= 0; r--) {
+    if (tetrisBoard[r].every(c => c)) {
+      tetrisBoard.splice(r, 1);
+      tetrisBoard.unshift(Array(TETRIS_COLS).fill(0));
+      cleared++; r++;
+    }
+  }
+  if (cleared) {
+    const pts = [0, 100, 300, 500, 800];
+    tetrisLines += cleared;
+    tetrisScore += (pts[cleared] || cleared * 200);
+    tetrisLevel = Math.floor(tetrisLines / 10) + 1;
+    document.getElementById('tetrisLines').textContent = tetrisLines;
+    document.getElementById('tetrisLevel').textContent = tetrisLevel;
+    document.getElementById('tetrisScore').textContent = tetrisScore;
+  }
+}
+
+function tetrisDrop() {
+  if (!tetrisCollision(tetrisPieceX, tetrisPieceY + 1, tetrisPiece)) {
+    tetrisPieceY++;
+  } else {
+    tetrisLock();
+  }
+}
+
+function tetrisHardDrop() {
+  while (!tetrisCollision(tetrisPieceX, tetrisPieceY + 1, tetrisPiece)) tetrisPieceY++;
+  tetrisLock();
+}
+
+function tetrisMove(dx) {
+  if (!tetrisCollision(tetrisPieceX + dx, tetrisPieceY, tetrisPiece)) tetrisPieceX += dx;
+}
+
+function tetrisDraw() {
+  const canvas = document.getElementById('tetrisCanvas');
+  const ctx = canvas.getContext('2d');
+  const cell = TETRIS_BLOCK;
+  const w = canvas.width, h = canvas.height;
+
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fillRect(0, 0, w, h);
+
+  // grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= TETRIS_COLS; x++) { ctx.beginPath(); ctx.moveTo(x*cell,0); ctx.lineTo(x*cell,TETRIS_ROWS*cell); ctx.stroke(); }
+  for (let y = 0; y <= TETRIS_ROWS; y++) { ctx.beginPath(); ctx.moveTo(0,y*cell); ctx.lineTo(TETRIS_COLS*cell,y*cell); ctx.stroke(); }
+
+  // board
+  for (let r = 0; r < TETRIS_ROWS; r++) {
+    for (let c = 0; c < TETRIS_COLS; c++) {
+      if (tetrisBoard[r][c]) {
+        const pi = tetrisBoard[r][c] - 1;
+        const color = TETRIS_PIECES[pi] ? TETRIS_PIECES[pi].color : '#888';
+        tetrisDrawCell(ctx, c * cell, r * cell, cell, color);
+      }
+    }
+  }
+
+  // current piece ghost
+  let gy = tetrisPieceY;
+  while (!tetrisCollision(tetrisPieceX, gy + 1, tetrisPiece)) gy++;
+  if (gy !== tetrisPieceY) {
+    for (let r = 0; r < tetrisPiece.length; r++)
+      for (let c = 0; c < tetrisPiece[r].length; c++)
+        if (tetrisPiece[r][c])
+          tetrisDrawCell(ctx, (tetrisPieceX+c)*cell, (gy+r)*cell, cell, 'rgba(255,255,255,0.15)');
+  }
+
+  // current piece
+  const pi = tetrisPieceIdx;
+  const color = TETRIS_PIECES[pi] ? TETRIS_PIECES[pi].color : '#ccc';
+  for (let r = 0; r < tetrisPiece.length; r++)
+    for (let c = 0; c < tetrisPiece[r].length; c++)
+      if (tetrisPiece[r][c] && tetrisPieceY + r >= 0)
+        tetrisDrawCell(ctx, (tetrisPieceX+c)*cell, (tetrisPieceY+r)*cell, cell, color);
+
+  // next piece preview
+  const nextCanvas = document.getElementById('tetrisNextCanvas');
+  const nctx = nextCanvas.getContext('2d');
+  nctx.fillStyle = '#1a1a2e'; nctx.fillRect(0,0,nextCanvas.width,nextCanvas.height);
+  const ndef = TETRIS_PIECES[tetrisNextIdx];
+  const ncell = 20;
+  const ox = (nextCanvas.width - ndef.shape[0].length * ncell) / 2;
+  const oy = (nextCanvas.height - ndef.shape.length * ncell) / 2;
+  for (let r=0;r<ndef.shape.length;r++)
+    for (let c=0;c<ndef.shape[r].length;c++)
+      if (ndef.shape[r][c])
+        tetrisDrawCell(nctx, ox+c*ncell, oy+r*ncell, ncell, ndef.color);
+}
+
+function tetrisDrawCell(ctx, x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x+1, y+1, size-2, size-2);
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.fillRect(x+1, y+1, size-2, 3);
+  ctx.fillRect(x+1, y+1, 3, size-2);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(x+1, y+size-4, size-2, 3);
+  ctx.fillRect(x+size-4, y+1, 3, size-2);
+}
+
+function tetrisStep() {
+  if (tetrisPaused || !tetrisRunning) return;
+  tetrisDrop();
+  tetrisDraw();
+  clearInterval(tetrisTimer);
+  tetrisTimer = setInterval(tetrisStep, Math.max(50, 600 - (tetrisLevel-1)*45));
+}
+
+function tetrisStart() {
+  tetrisInitBoard();
+  tetrisScore = 0; tetrisLines = 0; tetrisLevel = 1;
+  document.getElementById('tetrisScore').textContent = '0';
+  document.getElementById('tetrisLines').textContent = '0';
+  document.getElementById('tetrisLevel').textContent = '1';
+  tetrisNextIdx = Math.floor(Math.random() * TETRIS_PIECES.length);
+  tetrisRunning = true; tetrisPaused = false;
+  tetrisSpawn();
+  tetrisDraw();
+  tetrisTimer = setInterval(tetrisStep, Math.max(50, 600 - (tetrisLevel-1)*45));
+}
+
+function tetrisPauseToggle() {
+  if (!tetrisRunning) return;
+  tetrisPaused = !tetrisPaused;
+  document.getElementById('tetrisPauseBtn').textContent = tetrisPaused ? '▶ 继续' : '⏸ 暂停';
+}
+
+function tetrisGameOver() {
+  tetrisRunning = false; tetrisPaused = false;
+  if (tetrisTimer) { clearInterval(tetrisTimer); tetrisTimer = null; }
+  if (tetrisScore > 0) saveTetrisScore(tetrisScore);
+  const canvas = document.getElementById('tetrisCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(t('match3_gameover') + tetrisScore, canvas.width/2, canvas.height/2);
+  ctx.textAlign = 'start';
+}
+
+function tetrisEnd() {
+  if (tetrisScore > 0) saveTetrisScore(tetrisScore);
+  tetrisScore = 0; document.getElementById('tetrisScore').textContent = '0';
+  tetrisInitBoard(); tetrisRunning = false; tetrisPaused = false;
+  if (tetrisTimer) { clearInterval(tetrisTimer); tetrisTimer = null; }
+  tetrisNextIdx = Math.floor(Math.random() * TETRIS_PIECES.length);
+  tetrisDraw();
+}
+
+// Tetris leaderboard
+function getTetrisPlayerName() { return localStorage.getItem('hkTetrisName') || ''; }
+function saveTetrisName() {
+  const n = document.getElementById('tetrisNameInput').value.trim(); if (!n) return;
+  localStorage.setItem('hkTetrisName', n);
+  document.getElementById('tetrisNameInput').value = n;
+  fetchTetrisLeaderboard();
+}
+function loadTetrisName() { document.getElementById('tetrisNameInput').value = getTetrisPlayerName(); }
+
+async function fetchTetrisLeaderboard() {
+  const list = document.getElementById('tetrisLeaderboard');
+  list.innerHTML = `<li class="leaderboard-empty">${t('lb_loading')}</li>`;
+  try { const lb = await apiGet('/api/leaderboard/tetris'); list.innerHTML = renderLeaderboardHTML(lb); }
+  catch(e) { list.innerHTML = `<li class="leaderboard-empty">⚠️ 加载失败</li>`; }
+}
+
+async function saveTetrisScore(score) {
+  try { await apiPost('/api/leaderboard/tetris', { name: getTetrisPlayerName()||'匿名玩家', score }); await fetchTetrisLeaderboard(); }
+  catch(e) { console.error('提交失败', e); }
+}
+
+function openTetris() {
+  document.getElementById('tetrisOverlay').classList.add('active');
+  if (!tetrisRunning) tetrisDraw();
+  const isMobile = window.innerWidth <= 768;
+  document.getElementById('tetrisDpad').style.display = isMobile ? 'grid' : 'none';
+}
+function closeTetris() {
+  tetrisRunning = false; tetrisPaused = false;
+  if (tetrisTimer) { clearInterval(tetrisTimer); tetrisTimer = null; }
+  document.getElementById('tetrisOverlay').classList.remove('active');
+}
+
+// ==================== 访客计数 ====================
+async function fetchVisitorCount() {
+  try {
+    const data = await apiGet('/api/visitor');
+    document.getElementById('visitorToday').textContent = data.today;
+    document.getElementById('visitorTotal').textContent = data.total;
+  } catch (e) {
+    document.getElementById('visitorToday').textContent = '?';
+    document.getElementById('visitorTotal').textContent = '?';
+  }
+}
+
+// ==================== 初始化 ====================
+function init() {
+  applyTheme(currentTheme);
+  applyLanguage(currentLang);
+  updateSoundSelects();
+  createFloatingHearts();
+  renderAlarms();
+  updateClock();
+  setInterval(updateClock, 1000);
+  bindEvents();
+  restoreBMI();
+  applyNightMode();
+  loadEngProgress();
+  renderWordCards();
+  renderAllLeaderboards();
+  fetchVisitorCount();
+
+  // 用户首次交互时初始化音频上下文
+  document.addEventListener('click', () => { if (audioCtx?.state === 'suspended') audioCtx.resume(); }, { once: true });
+
+  console.log('🎀 Hello Kitty 闹钟已就绪！');
+  console.log('  🌐 语言:', currentLang, '| 🎨 主题:', currentTheme, '| 🌗 夜间:', isNightMode, '| 🔔 默认铃声:', defaultSound);
+  console.log('  ⌨️ Enter=添加闹钟 | Esc=关闭响铃');
+}
+
+init();
+</script>
+</body>
+</html>
